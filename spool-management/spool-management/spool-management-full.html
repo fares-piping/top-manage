@@ -1,0 +1,1784 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spool Management</title>
+<style>
+:root{--ink:#111b21;--navy:#008069;--teal:#00a884;--bg:#efeae2;--card:#fff;--line:#e1e5e8;--mut:#667781;--g:#008069;--gb:#d9fdd3;--r:#c62828;--rb:#fde7e7;--y:#6b5200;--yb:#fff5c4;--b:#008069;--bb:#d9fdd3;--hdr:#008069;--hdrt:#fff;--hdrb:rgba(255,255,255,.18);--panel:#f0f2f5;--tabs:#e1e5e8;--inp:#fff;--ybd:#ecd98a;--tot:#d9fdd3;--tott:#064d3f}
+html.dark{--ink:#e9edef;--navy:#53bdab;--teal:#00a884;--bg:#0b141a;--card:#202c33;--line:#2a3942;--mut:#8696a0;--g:#53bdab;--gb:#005c4b;--r:#f28b82;--rb:#4a2a2a;--y:#f0d98a;--yb:#3b3418;--b:#53bdab;--bb:#005c4b;--hdr:#202c33;--hdrt:#e9edef;--hdrb:rgba(255,255,255,.1);--panel:#2a3942;--tabs:#111b21;--inp:#2a3942;--ybd:#5c5326;--tot:#005c4b;--tott:#e9edef;color-scheme:dark}
+*{box-sizing:border-box}body{font-family:"Segoe UI",Tahoma,system-ui,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+.w1{max-width:820px;margin:auto;padding:10px 10px 30px}
+.top{background:var(--hdr);color:var(--hdrt);border:0;border-radius:14px;padding:14px;margin:4px 0 10px;position:relative}
+.top h2{margin:0;font-size:21px}.sub{opacity:.75;font-size:12.5px;direction:ltr;text-align:right;margin-top:2px}
+.lang{float:left;background:var(--hdrb);color:var(--hdrt);border:0;border-radius:8px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.banner{background:var(--yb);border:1px solid var(--ybd);color:var(--y);padding:8px 10px;border-radius:10px;margin-bottom:10px;font-size:13.5px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px;font-size:14px}.how summary{font-weight:700;color:var(--navy);cursor:pointer;padding:4px 0}.how ol{margin:4px 0 6px;padding-inline-start:20px}.how li{margin:3px 0}
+details.up{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}details.up>summary{font-weight:700;color:var(--navy);cursor:pointer}
+.tabs{display:flex;gap:6px;background:var(--tabs);border-radius:12px;padding:4px;margin-bottom:10px;position:sticky;top:0;z-index:5}
+.tab{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:9px;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer}.tab.on{background:var(--card);color:var(--navy);box-shadow:0 1px 4px #0002}
+input[type=text],input[type=date]{width:100%;padding:11px 12px;font-size:16px;border:1.5px solid var(--line);color:var(--ink);border-radius:10px;margin:4px 0 10px;direction:ltr;text-align:left;background:var(--inp)}
+input:focus{outline:2px solid var(--teal);border-color:var(--teal)}label{font-weight:700;display:block;font-size:14px;color:var(--navy)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0001}
+.hd{font-size:17px;font-weight:700;border-bottom:2px solid var(--teal);padding-bottom:6px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 14px;direction:ltr;justify-content:flex-end}.hd bdi{overflow-wrap:anywhere}
+h4{margin:12px 0 4px;color:var(--teal);font-size:15px}h3{margin:14px 2px 6px;font-size:16px;color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:4px 0}th,td{border:1px solid var(--line);padding:5px 7px;text-align:right;font-size:14px}th{background:var(--panel);width:34%}
+table.w th{width:auto}.rep{color:#999;text-decoration:line-through}
+.fl{margin-top:3px;font-size:.92em}.sw{display:inline-flex;gap:2px;vertical-align:middle}.sw i{width:15px;height:15px;border-radius:3px;border:1px solid rgba(128,128,128,.7);display:inline-block}.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.kv span{color:var(--mut)}
+.mut{color:var(--mut)}.yes{color:var(--g);font-weight:700}.no{color:var(--r)}.bad{color:var(--r);font-weight:700}.ok{color:var(--g)}.warn{color:var(--y);font-weight:700}
+.flag{background:var(--yb);border-radius:4px;padding:0 4px;font-size:12px}.flags{background:var(--yb);border:1px solid var(--ybd);border-radius:8px;padding:6px 8px;margin-top:8px}
+button{font-family:inherit}.btn{padding:9px 14px;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--card);border-radius:9px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.chip{border-radius:14px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.c-g{background:var(--gb);color:var(--g)}.c-r{background:var(--rb);color:var(--r)}.c-n{background:var(--panel);color:var(--mut)}.c-y{background:var(--yb);color:var(--y)}.c-b{background:var(--bb);color:var(--b)}
+.row{margin-bottom:6px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:start}.kpi .t{font-size:12.5px;color:var(--mut);font-weight:700}.kpi .v{font-size:23px;font-weight:800;color:var(--navy);direction:ltr;text-align:start}.kpi .s{font-size:12.5px;color:var(--mut)}
+.kpi.tot{background:var(--tot);border-color:var(--tot)}.kpi.tot .t,.kpi.tot .s,.kpi.tot .v{color:var(--tott)}
+.dt{width:100%}.dt td,.dt th{font-size:13.5px}.dt th{width:auto;background:var(--panel)}.dt td.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.item{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:7px 0;cursor:pointer;display:block;width:100%;text-align:start}.item:active,.item:hover{border-color:var(--teal);background:var(--panel)}
+.item .l1{font-weight:700;direction:ltr;text-align:left;overflow-wrap:anywhere}.item .l2{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mut);font-size:13px;margin-top:4px}
+.bar{height:7px;background:var(--panel);border-radius:4px;overflow:hidden;margin-top:6px;direction:ltr}.bar i{display:block;height:100%;background:var(--teal)}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:13.5px}.crumb button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 11px;cursor:pointer;color:var(--g);font-weight:700}
+.stat{display:inline-block;border-radius:10px;padding:5px 12px;font-weight:800;font-size:15px}
+.s-UC{background:var(--yb);color:var(--y)}.s-FC,.s-REL,.s-TEST{background:var(--gb);color:var(--g)}.s-NA{background:var(--panel);color:var(--mut)}
+.stg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stg .chip{background:var(--panel);color:var(--mut);border:1px solid var(--line)}.stg .chip.on{background:var(--gb);color:var(--g);border-color:transparent}
+.nt{margin:6px 0;padding-inline-start:18px;font-size:13.5px;color:var(--mut)}.nt li{margin:4px 0}
+.wn{background:var(--gb);border-radius:10px;padding:8px 12px;margin:8px 0}.wr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0}.wr b{font-size:20px;direction:ltr;color:var(--g)}.wr.nx b{font-size:24px}.wr.nx{border-top:1px solid var(--line);margin-top:2px;padding-top:6px;font-weight:700}
+.sig{text-align:center;color:var(--mut);font-size:13px;margin:22px 0 6px;direction:ltr;letter-spacing:.3px}
+[dir=ltr] .lang{float:right}[dir=ltr] th,[dir=ltr] td{text-align:left}[dir=ltr] .sub{text-align:left}[dir=ltr] .hd{justify-content:flex-start}[dir=ltr] .dt td.n{text-align:right}
+.theme{float:left;background:var(--hdrb);color:var(--hdrt);border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;margin-inline-start:6px}.lang{margin-inline-start:6px}
+[dir=ltr] .theme{float:right;margin-inline-start:0;margin-inline-end:0;margin-left:6px}
+</style></head><body><div class="w1">
+<div class="top"><button id="theme" type="button" class="theme" aria-label="theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="lang" type="button" class="lang">English</button><h2>Spool Management</h2><div class="sub">للبحث عن الاسبولات الضايعة</div></div>
+<div class="banner" id="banner"></div>
+<details class="how" open><summary>إزاي تستخدمها</summary><ol><li>تبويب "السبول": اكتب الـ ISO ورقم السبول (مثال <bdi dir="ltr">1B03C02-FLO-1B03002353-0001 SP003</bdi>) أو الباركود.</li><li>تبويب "TP": اكتب رقم الـ TP (Test Package)، واضغط على الخط تشوف السبولات، واضغط على السبولة تشوف تفاصيلها.</li><li>للتحديث: افتح "تحديث البيانات" وارفع الملفات (XLSX أو XLSB أو CSV).</li></ol></details>
+<details class="up"><summary>تحديث البيانات (رفع الملفات)</summary>
+<p>ارفع الملف زي ما هو (XLSX أو XLSB أو CSV)، والأداة بتاخد الأعمدة المطلوبة بس. الملفات الكبيرة تقيلة على الموبايل، والأفضل تجهزها على الكمبيوتر.</p>
+<label>تاريخ الملفات (as-of)</label><input type="date" id="asofin">
+<div class="row"><label>الجرد (Inventory)</label><input type="file" id="f_inv" accept=".csv,.xlsb,.xlsx"><div id="up_inv"></div></div>
+<div class="row"><label>Spool Dump</label><input type="file" id="f_spl" accept=".csv,.xlsb,.xlsx"><div id="up_spl"></div></div>
+<div class="row"><label>Weld Dump</label><input type="file" id="f_wld" accept=".csv,.xlsb,.xlsx"><div id="up_wld"></div></div>
+<div class="row"><label>TP Technip (لحالة الـ TP)</label><input type="file" id="f_tp" accept=".csv,.xlsb,.xlsx"><div id="up_tp"></div></div>
+<div id="asof"></div><div class="row" style="margin-top:8px"><button class="btn" id="save" type="button">حفظ الأداة بعد التحديث (Save updated tool)</button><div id="savemsg" class="mut" style="font-size:12.5px"></div></div><button class="btn" id="reset">مسح البيانات المرفوعة</button></details>
+<div id="sumry"></div>
+<div class="tabs"><button class="tab on" id="tab1" type="button">السبول</button><button class="tab" id="tab2" type="button">TP</button></div>
+<div id="msg" class="mut"></div>
+<div id="p1"><div class="box"><label>ابحث برقم الـ ISO + رقم السبول</label><input type="text" id="q1" disabled autocomplete="off" placeholder="ISO SP003">
+<label>أو ابحث بالباركود</label><input type="text" id="q2" disabled autocomplete="off" placeholder="Barcode" style="margin-bottom:2px"></div><div id="res"></div></div>
+<div id="p2" hidden><div class="box"><label>ابحث برقم الـ TP (Test Package)</label><input type="text" id="q3" disabled autocomplete="off" placeholder="2385  /  14-1B03-P-000-11-WHW-PTJ-02385-A" style="margin-bottom:2px"></div><div id="cres"></div></div>
+<div class="sig">designed by ENG AHMED FARES</div>
+</div>
+<script>(function(){var MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg>';var h=document.documentElement,b=function(){return document.getElementById('theme')};function set(d){h.classList.toggle('dark',d);try{localStorage.setItem('lk_theme',d?'dark':'light')}catch(e){}var t=b();if(t)t.innerHTML=d?SUN:MOON}
+var d=false;try{d=localStorage.getItem('lk_theme')==='dark'}catch(e){}if(d)h.classList.add('dark');
+window.addEventListener('DOMContentLoaded',function(){b().innerHTML=h.classList.contains('dark')?SUN:MOON;b().onclick=function(){set(!h.classList.contains('dark'))}})})();</script><script>(function(){
+const D=[
+['المتصفح مش بيحفظ البيانات. الملف شغال دلوقتي بس، وهيرجع فاضي لما تقفل الصفحة. استخدم Save updated tool.','The browser is not keeping the data. It works now, but will be empty when you close the page. Use Save updated tool.'],
+['لسه بيحمّل البيانات...','Still loading the data...'],
+['مشكلة في تحميل: ','Problem loading: '],
+['. جرب ترفع الملفات تاني من تحديث البيانات.','. Try uploading the files again from Update data.'],
+['جاري تحميل البيانات... ','Loading data... '],
+['قطر الخط (بوصة)','Line diameter (inch)'],
+['القطر بالبوصة (Spool diameter)','Diameter, inch (Spool diameter)'],
+['مسح البيانات المرفوعة','Clear uploaded data'],
+['لسه ما اترفعش','Not uploaded yet'],
+['مفيش بيانات متخزنة. افتح "تحديث البيانات" وارفع الملفات. ','No data stored. Open "Update data" and upload the files. '],
+['بيانات بتاريخ ','Data dated '],
+['مسح البيانات المرفوعة من المتصفح؟','Clear the uploaded data from this browser?'],
+['مفيش بيانات. ارفع Spool Dump من تحديث البيانات.','No data. Upload a Spool Dump from Update data.'],
+['فضي','Silver'],
+['غامق','Dark'],
+['أصفر','Yellow'],
+['أزرق غامق + أبيض','Dark blue + white'],
+['بنفسجي غامق','Dark violet'],
+['أصفر مغرة (Yellow ochre)','Yellow ochre'],
+['أحمر + أخضر','Red + green'],
+['أزرق فاتح + أصفر','Light blue + yellow'],
+['بني + بنفسجي','Brown + violet'],
+['برتقالي + أزرق','Orange + blue'],
+['أزرق غامق + أسود','Dark blue + black'],
+['أزرق غامق','Dark blue'],
+['أزرق فاتح','Light blue'],
+['أسود + أخضر','Black + green'],
+['برتقالي','Orange'],
+['أبيض','White'],
+['أصفر + أحمر','Yellow + red'],
+['بني فاتح','Light brown'],
+['أصفر خردلي (Mustard)','Mustard'],
+['بنفسجي RAL 4001','Violet RAL 4001'],
+['أزرق فاتح RAL 5012','Light blue RAL 5012'],
+['باند أحمر واحد','One red band'],
+['باندين أحمر','Two red bands'],
+['3 باندات أحمر','Three red bands'],
+['أخضر فاتح RAL 6017 + باند أزرق','Light green RAL 6017 + blue band'],
+['أخضر مصفر RAL 6018','Yellow green RAL 6018'],
+['أصفر زعفران RAL 1017','Saffron yellow RAL 1017'],
+['أحمر كارمين RAL 3002','Carmine red RAL 3002'],
+['رمادي فاتح RAL 7035 (بدون باند)','Light grey RAL 7035 (no band)'],
+['رمادي RAL 7035 + باند ليموني','Grey RAL 7035 + lime band'],
+['رمادي RAL 7035 + باند ذهبي','Grey RAL 7035 + golden band'],
+['رمادي RAL 7035 + باند وردي','Grey RAL 7035 + pink band'],
+['رمادي RAL 7035 + باند سلموني','Grey RAL 7035 + salmon band'],
+['رمادي RAL 7035 + باند برونزي','Grey RAL 7035 + bronze band'],
+['رمادي RAL 7035 + باند قرمزي','Grey RAL 7035 + crimson band'],
+[': مش في جدول الألوان',': not in the colour table'],
+['حفظ الأداة بعد التحديث (Save updated tool)','Save updated tool'],
+['جاري تجهيز الملف...','Preparing the file...'],
+['تم تجهيز الملف ','File ready: '],
+[' فيه البيانات المحدّثة جوّاه. ابعته للموبايل وافتحه.',' It has the updated data inside. Send it to the phone and open it.'],
+['مقدرتش أجهّز الملف: ','Could not prepare the file: '],
+['السبولات (','Spools ('],
+['← الخط','← Line'],
+['، معروض أول 40. ضيّق البحث.',', showing the first 40. Narrow the search.'],
+[' خط (ISO)',' lines (ISO)'],
+['لحام ملغي (Cancelled).','is a Cancelled weld.'],
+['الرقم ','Number '],
+['الخامة (Material)','Material'],
+['الدهان (Paint System)','Paint system'],
+['الطول الكلي','Total length'],
+
+['أعلى رقم لحام (Y) في الـ ISO','Highest weld number (Y) in the ISO'],
+['رقم اللحام: ملف Weld Dump مفيهوش عمود Dia Inch Factor.','Weld number: the Weld Dump file has no Dia Inch Factor column.'],
+['رقم اللحام: مفيش لحامات Y مسجلة للـ ISO ده.','Weld number: no Y welds recorded for this ISO.'],
+
+['اتحدّث: ','Updated: '],
+[' بس. الباقي زي ما هو: ',' only. The rest stays as it was: '],
+['تنبيه: تواريخ الملفات مختلفة. النتيجة بتجمع ملفات من أيام مختلفة.','Note: the file dates are different. The result mixes files from different days.'],
+['مدمج','built-in'],
+['مرفوع','uploaded'],
+
+['أعلى رقم لحام في الـ ISO','Highest weld number in the ISO'],
+['اللحام الجديد (New weld) يبقى','Next number for a new weld'],
+['لحام ملغي (Cancelled) ومحسوب مستخدم.','is a Cancelled weld and still counts as used.'],
+['لحامات الـ SF ليها ترقيم لوحدها، آخر رقم SF','SF welds have their own numbering, last one is SF'],
+['رقم اللحام: مفيش لحامات مسجلة للـ ISO ده.','Weld number: no welds recorded for this ISO.'],
+['الرقم ','Number '],
+
+['TP تحت الإنشاء يعني لسه مفيش له أي تاريخ من دول في شيت TP Technip: F.C أو TPC أو Release أو H.TEST أو Reinstatement.','Under construction TP means it has none of these dates yet in the TP Technip sheet: F.C, TPC, Release, H.TEST or Reinstatement.'],
+['الطول بتاع كل TP هو مجموع أطوال السبولات بتاعته من Spool Dump، من غير السبولات الملغية (Cancelled).','A TP\'s length is the sum of its spool lengths from the Spool Dump, without Cancelled spools.'],
+['TP مش في شيت TP Technip: ','TPs not in the TP Technip sheet: '],
+[' km. مش داخلة في الأرقام.',' km. Not counted in the numbers.'],
+['الأرقام دي حالة إنشاء بس، مش قبول اختبار ولا QC.','These numbers are construction status only, not test acceptance or QC.'],
+
+['الخامة (Material)','Material'],
+['الدهان (Paint System)','Paint system'],
+['مش مسجلة','not recorded'],
+['مش مسجل','not recorded'],
+['للبحث عن الاسبولات الضايعة','For finding missing spools'],
+['تبويب "السبول": اكتب الـ ISO ورقم السبول (مثال ','"Spools" tab: type the ISO and spool number (example '],
+[') أو الباركود.',') or the barcode.'],
+['تبويب "TP": اكتب رقم الـ TP (Test Package)، واضغط على الخط تشوف السبولات، واضغط على السبولة تشوف تفاصيلها.','"TP" tab: type the TP (Test Package) number, tap a line to see its spools, tap a spool to see its details.'],
+['للتحديث: افتح "تحديث البيانات" وارفع الملفات (XLSX أو XLSB أو CSV).','To update: open "Update data" and upload the files (XLSX, XLSB or CSV).'],
+['تحديث البيانات (رفع الملفات)','Update data (upload files)'],
+['ارفع الملف زي ما هو (XLSX أو XLSB أو CSV)، والأداة بتاخد الأعمدة المطلوبة بس. الملفات الكبيرة تقيلة على الموبايل، والأفضل تجهزها على الكمبيوتر.','Upload the file as it is (XLSX, XLSB or CSV). The tool takes only the columns it needs. Large files are heavy on a phone; better to prepare them on a computer.'],
+['ابحث برقم الـ TP (Test Package)','Search by TP (Test Package) number'],
+['TP Technip (لحالة الـ TP)','TP Technip (for TP status)'],
+['الـ TP دي حسب الحجم (الطول الكلي للـ TP)','These TPs by size (total TP length)'],
+['عدد الـ TP','TPs'],
+['الرقم الكبير = الطول الكلي (km) لكل الـ TP اللي لسه تحت الإنشاء (مش FC)، سواء السبولات متركّبة أو لا. تحته عدد الـ TP. اضغط على أي مربع تشوف الـ TP.','Big number = total length (km) of all TPs still under construction (not FC), whether their spools are erected or not. Below it: number of TPs. Tap a box to see the TPs.'],
+['ملاحظات','Notes'],
+['الـ TP "تحت الإنشاء" = مفيش له تاريخ F.C ولا TPC ولا Release ولا H.TEST ولا Reinstatement في شيت TP Technip. منها ','"Under construction" TP = no F.C, TPC, Release, H.TEST or Reinstatement date in the TP Technip sheet. Of these, '],
+[' TP، ',' TPs, '],
+[' TP، معروض أول ',' TPs, showing the first '],
+['الـ TP تحت الإنشاء ','TPs under construction '],
+['مفيش TP بالرقم ده.','No TP with this number.'],
+['مفيش سبولات للـ TP ده في Spool Dump','No spools for this TP in the Spool Dump'],
+['الـ TP ده موجود في Spool Dump لكن مش في شيت TP Technip، فمفيش له حالة مرحلة.','This TP is in the Spool Dump but not in the TP Technip sheet, so it has no stage status.'],
+['نوع الملف مش مدعوم. ارفع CSV أو XLSX أو XLSB. ملفات XLS القديمة احفظها الأول بصيغة XLSX.','File type not supported. Upload CSV, XLSX or XLSB. Save old XLS files as XLSX first.'],
+['ملفات XLS القديمة مش مدعومة. احفظ الملف في Excel بصيغة XLSX أو XLSB أو CSV.','Old XLS files are not supported. Save the file in Excel as XLSX, XLSB or CSV.'],
+['الملف مش XLSX/XLSB سليم أو تالف.','The file is not a valid XLSX/XLSB, or it is damaged.'],
+['الملف كبير جدا لقراءته هنا (ZIP64). احفظه بدون الأعمدة الزيادة أو بصيغة CSV.','The file is too large to read here (ZIP64). Save it without the extra columns, or as CSV.'],
+['الملف ناقص أجزاء داخلية، مش XLSX/XLSB سليم.','The file is missing internal parts; it is not a valid XLSX/XLSB.'],
+['(شيت ','(sheet'],
+
+[' دايرة',' circuits'],
+['ملف TP Technip: افتح شيت TRACKING في Excel واعمل Save As ثم CSV UTF-8 (لازم صف العناوين فيه TEST PACK NO وF.C وH.TEST وRELEASE وAIR BLOWING). التواريخ بتتعرض زي ما هي في الملف.','TP Technip file: open the TRACKING sheet in Excel and do Save As, then CSV UTF-8 (the header row must have TEST PACK NO, F.C, H.TEST, RELEASE and AIR BLOWING). Dates are shown as they are in the file.'],
+['أداة البحث عن السبول والدواير','Spool and Circuit Lookup Tool'],
+['تبويب "السبول": اكتب رقم الـ ISO ورقم السبول في الخانة الأولى (مثال ','"Spools" tab: type the ISO number and spool number in the first box (example '],
+['تبويب "الدواير": اكتب رقم الدايرة (الكود الكامل أو الرقم المختصر زي 2385). هتشوف حالتها، وبعدين خطوطها، واضغط على الخط تشوف سبولاته، واضغط على السبولة تشوف كارتها.','"Circuits" tab: type the circuit number (full code or short number like 2385). You will see its status, then its lines. Tap a line to see its spools, tap a spool to see its card.'],
+['الملخصات فوق بتوضح كام كيلو لسه في مرحلة الـ construction في B03 وD05.','The summaries show how many km are still in the construction stage in B03 and D05.'],
+['للتحديث اليومي: افتح "تحديث البيانات" تحت وارفع الملفات (CSV).','For the daily update: open "Update data" below and upload the files (CSV).'],
+['تحديث البيانات اليومي (رفع الملفات)','Daily data update (upload files)'],
+['TP Technip (شيت TRACKING، للدواير)','TP Technip (TRACKING sheet, for circuits)'],
+['إزاي تستخدمها','How to use it'],
+['السبول','Spools'],
+['الدواير','TPs'],
+['ابحث برقم الدايرة','Search by circuit number'],
+['ملخص: لسه في مرحلة الـ construction (تحت الإنشاء)','Summary: still in the construction stage (under construction)'],
+['الإجمالي B03 + D05','Total B03 + D05'],
+[' دايرة · الطول الكلي',' circuits · total length'],
+['الرقم الكبير = الطول الكلي (km) لكل الدواير اللي لسه تحت الإنشاء (مش FC)، سواء السبولات متركّبة أو لا. تحته عدد الدواير. اضغط على أي مربع تشوف الدواير.','Big number = total length (km) of all circuits still under construction (not FC), whether their spools are erected or not. Below it: number of circuits. Tap a box to see the circuits.'],
+['الدواير دي حسب الحجم (الطول الكلي للدايرة)','These circuits by size (total circuit length)'],
+['عدد الدواير','Circuits'],
+['الطول (km)','Length (km)'],
+['المتبقي km','Remaining km'],
+['أكبر من 100 متر','Larger than 100 m'],
+['100 متر أو أقل','100 m or less'],
+['الدايرة "تحت الإنشاء" = مفيش لها تاريخ F.C ولا TPC ولا Release ولا H.TEST ولا Reinstatement في شيت TP Technip. منها ','"Under construction" circuit = no F.C, TPC, Release, H.TEST or Reinstatement date in the TP Technip sheet. Of these, '],
+[' دايرة، ',' circuits, '],
+[') مش داخلة في الأرقام دي. الأطوال من Spool Length في Spool Dump، بدون السبولات الـ Cancelled.',') are not in these numbers. Lengths come from Spool Length in the Spool Dump, without Cancelled spools.'],
+['نتيجة البحث (','Search results ('],
+['مفيش دايرة بالرقم ده.','No circuit with this number.'],
+['الدواير تحت الإنشاء ','Circuits under construction '],
+['مرتبة بالطول','sorted by length'],
+['دايرة، معروض أول ',' circuits, showing the first '],
+[' خط',' lines'],
+[' سبولة',' spools'],
+['الطول ',' Length '],
+['متبقي ','Remaining '],
+['تحت الإنشاء (Under construction)','Under construction'],
+['مش في شيت TP','Not in TP sheet'],
+['مفيش سبولات للدايرة دي في Spool Dump','No spools for this circuit in the Spool Dump'],
+['الحالة المعروضة محسوبة من التواريخ المسجلة فقط، وبتبين إنشاء فقط، مش قبول اختبار.','The status shown is computed only from recorded dates and shows construction only, not test acceptance.'],
+['الدايرة دي موجودة في Spool Dump لكن مش في شيت TP Technip، فمفيش حالة مرحلة ليها.','This circuit is in the Spool Dump but not in the TP Technip sheet, so it has no stage status.'],
+['الخطوط (ISO)','Lines (ISO)'],
+['السبولات','Spools'],
+['متركّب (Spool Dump)','Erected (Spool Dump)'],
+['NA غير معروف','NA unknown'],
+['مفيش تاريخ erected','No erected date'],
+['الطول الكلي','Total length'],
+['المتبقي (مفيش تاريخ erected)','Remaining (no erected date)'],
+[' م',' m'],
+['الخطوط (','Lines ('],
+['سبولات الخط','Line spools'],
+['متركّب ','Erected '],
+['مفيش تاريخ ','No date '],
+['في الموقع ','At site '],
+['مفيش لحامات','No welds'],
+['الدواير','TPs'],
+
+['ملفات XLSB/XLSX مش بتتقري جوه المتصفح؛ على الكمبيوتر افتح الملف في Excel واعمل Save As ثم CSV UTF-8. كل ملف بيستبدل نوعه بس، والبيانات بتتحفظ في المتصفح ده بس.','XLSB/XLSX files cannot be read inside the browser. On a computer, open the file in Excel and do Save As, then CSV UTF-8. Each file replaces only its own type, and the data is saved in this browser only.'],
+['هتشوف: مكان السبول، SR1/SR2/SR3 وتواريخهم، هل متركّب حسب Spool Dump، وهل لحاماته اتلحمت حسب Weld Dump.','You will see: the spool location, SR1/SR2/SR3 and their dates, whether it is erected per the Spool Dump, and whether its welds are welded per the Weld Dump.'],
+['للتحديث اليومي: افتح "تحديث البيانات" تحت وارفع الملفات (CSV).','For the daily update: open "Update data" below and upload the files (CSV).'],
+['اكتب رقم الـ ISO ورقم السبول في الخانة الأولى (مثال ','Type the ISO number and spool number in the first box (example '],
+['، أو اكتب الباركود في الخانة التانية.',', or type the barcode in the second box.'],
+['لو كتبت الـ ISO بس هتظهر كل سبولاته.','If you type only the ISO, all its spools are listed.'],
+['تحديث البيانات اليومي (رفع الملفات التلاتة)','Daily data update (upload the three files)'],
+['رجوع للبيانات المدمجة','Back to the built-in data'],
+['تاريخ الملفات (as-of)','Files date (as-of)'],
+['أداة البحث عن السبول','Spool Lookup Tool'],
+['الملفات لازم تكون ','Files must be '],
+['ابحث برقم الـ ISO + رقم السبول','Search by ISO number + spool number'],
+['أو ابحث بالباركود','Or search by barcode'],
+['إزاي تستخدمها:','How to use it:'],
+['الملف لازم يكون CSV. ملفات XLSB/XLSX مش بتتقري جوه المتصفح. من Excel على الكمبيوتر: Save As ثم CSV UTF-8، وارفع الناتج.','The file must be CSV. XLSB/XLSX files cannot be read inside the browser. In Excel on a computer: Save As, then CSV UTF-8, and upload the result.'],
+['مش حالة حية. الحالة هنا حالة إنشائية فقط (construction status)، مش QC ولا قبول اختبار.','not live status. Status here is construction status only, not QC and not test acceptance.'],
+['تنبيه: تواريخ الملفات التلاتة مختلفة. النتيجة بتجمع ملفات من أيام مختلفة.','Warning: the three files have different dates. Results combine files from different days.'],
+['مش لاقي صف العناوين في أول 60 صف. تأكد إن الملف CSV وإنه الملف الصح.','Header row not found in the first 60 rows. Make sure it is a CSV and the right file.'],
+['فاضي لكن فيه لحام ميداني متسجل بتاريخ (اختلاف سجلات، مش إثبات)','is blank but a field weld has a date (record mismatch, not proof)'],
+['ERECTED ','ERECTED '],
+['في Spool Dump لكن Location في الجرد مش AT SITE','in Spool Dump but Location in the inventory is not AT SITE'],
+['الملف ده مش النوع المختار أو العناوين اتغيرت.','This file is not the selected type, or the headers changed.'],
+['مفيش لحامات للسبول ده في Weld Dump.','No welds for this spool in the Weld Dump.'],
+['نفس التاريخ مرفوع قبل كده. استبدال؟','The same date was uploaded before. Replace?'],
+['السبول ده Cancelled في Spool Dump','This spool is Cancelled in the Spool Dump'],
+['اختار تاريخ الملف الأول (as-of).','Pick the files date (as-of) first.'],
+['الـ ISO موجود وفيه سبولات: ','The ISO exists and has spools: '],
+['أكتر من صف جرد لنفس السبول','More than one inventory row for the same spool'],
+['أعمدة اختيارية مش موجودة: ','Optional columns not found: '],
+['كل صفوف اللحام Cancelled.','All weld rows are Cancelled.'],
+['صفوف Cancelled مستبعدة: ','Cancelled rows excluded: '],
+['مفيش لحامات في Weld Dump','No welds in Weld Dump'],
+['مش موجود في Spool Dump.','Not found in the Spool Dump.'],
+['مش موجود في ملف الجرد.','Not found in the inventory file.'],
+['تاريخ بعد تاريخ اللقطة','Date after snapshot date'],
+['جاري تحميل البيانات...','Loading data...'],
+['متركّب حسب Spool Dump','Erected per Spool Dump'],
+['اللحامات (Weld Dump)','Welds (Weld Dump)'],
+['فشل تحميل البيانات: ','Failed to load data: '],
+['لقطة بيانات بتاريخ ','Data snapshot dated '],
+['في الموقع (AT SITE)','At site (AT SITE)'],
+['متركّب (Spool Dump)','Erected (Spool Dump)'],
+['مفيش لحامات ميدانية','No field welds'],
+['لحامات ميدانية (F)','Field welds (F)'],
+['الملف مفيهوش صفوف.','The file has no rows.'],
+['ناقص عمود مطلوب: ','Required column missing: '],
+['نتيجة، معروض أول ',' results, showing the first '],
+['تاريخ 1900 (شاذ)','Year 1900 date (abnormal)'],
+['وفيه ملفات أحدث)',' and some files are newer)'],
+['مش في Spool Dump','Not in Spool Dump'],
+['استُبدل بـ C1/C2','Replaced by C1/C2'],
+['لحامات ميدانية: ','Field welds: '],
+['جاري القراءة...','Reading...'],
+['مفيش تاريخ مسجل','No date recorded'],
+['مرفوض: التاريخ ','Rejected: date '],
+['أقدم من الحالي ',' is older than the current '],
+['إجمالي اللحامات','Total welds'],
+['تاريخ مش مقروء','Unreadable date'],
+['مفيش نتيجة لـ ','No result for '],
+['ميداني متلحم','Field welded'],
+['الجرد (Inventory)','Inventory'],
+['(الـ Erected)','(Erected)'],
+['مش في الجرد','Not in inventory'],
+['مفيش نتيجة.','No result.'],
+['ضيّق البحث.','Narrow your search.'],
+['غير معروف','unknown'],
+['مش موجود.','not found.'],
+['الباركود','Barcode'],
+['الموقع: ','Location: '],
+['غير مسجل','Not recorded'],
+['مرفوع: ','Uploaded: '],
+['الوصول','arrival'],
+['متلحمة',' welded'],
+['الحالة','Status'],
+['فقط: ','only: '],
+['سبول.',' spools.'],
+['متلحم','Welded'],
+['الطول','Length'],
+['خطأ: ','Error: '],
+['فاضي','blank'],
+['مدمج','built-in'],
+['تم: ','Done: '],
+['لسه','Not yet'],
+['ث.',' s.'],
+['صف','rows'],
+['السبول','spool'],
+['تحديث البيانات','Update data'],
+['حالة حية','live status'],
+['، ',', '],
+['مفيش ','No ']
+].sort((a,b)=>b[0].length-a[0].length);
+let EN=false,busy=false;const orig=new WeakMap();
+function tx(s){for(const [a,b] of D)if(s.includes(a))s=s.split(a).join(b);return s}
+function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=w.nextNode())L.push(n);
+  busy=true;for(const n of L){if(!/[\u0600-\u06FF]/.test(n.nodeValue)&&!orig.has(n))continue;
+    let o=orig.get(n);if(o===undefined||(!EN&&n.nodeValue!==o&&/[\u0600-\u06FF]/.test(n.nodeValue))){o=n.nodeValue;orig.set(n,o)}
+    if(EN&&/[\u0600-\u06FF]/.test(o)){const t=tx(o);if(n.nodeValue!==t)n.nodeValue=t}else if(!EN&&n.nodeValue!==o)n.nodeValue=o}
+  busy=false}
+function apply(){document.documentElement.dir=EN?'ltr':'rtl';document.documentElement.lang=EN?'en':'ar';document.title='Spool Management';
+  const b=document.getElementById('lang');if(b)b.textContent=EN?'عربي':'English';walk(document.body)}
+window.T=s=>EN?tx(s):s;
+window.addEventListener('DOMContentLoaded',()=>{
+  try{EN=localStorage.getItem('lk_lang')==='en'}catch(e){}
+  const b=document.getElementById('lang');b.onclick=()=>{EN=!EN;try{localStorage.setItem('lk_lang',EN?'en':'ar')}catch(e){}apply()};
+  new MutationObserver(()=>{if(!busy&&EN)walk(document.body)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  apply()});
+})();
+</script><script>// Shared core: streaming CSV reader + readers for the 3 dumps + lookup index. Runs in the browser and in node.
+const LK={};
+LK.norm=s=>String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ');
+// Parse one CSV record from text s starting at pos; returns [fields-as-array(sparse for unwanted), nextPos] or null if incomplete.
+LK.CsvStream=class{
+  constructor(onRecord){this.buf='';this.onRecord=onRecord;this.want=null;this.n=0}
+  feed(str,final){
+    this.buf+=str;let b=this.buf,i=0,L=b.length;
+    while(i<L){
+      const r=this.rec(b,i,L,final);if(!r)break;
+      i=r[1];this.onRecord(r[0]);this.n++
+    }
+    this.buf=b.slice(i);
+  }
+  rec(b,i,L,final){
+    const want=this.want,out=[];let col=0;
+    for(;;){
+      if(i>=L){if(!final)return null;out.push('');return [out,i]}
+      const c=b.charCodeAt(i);let val;
+      if(c===34){ // quoted
+        let j=i+1,parts='';
+        for(;;){
+          const q=b.indexOf('"',j);
+          if(q<0){if(!final)return null;parts+=b.slice(j);j=L;break}
+          if(q+1<L&&b.charCodeAt(q+1)===34){parts+=b.slice(j,q+1);j=q+2;continue}
+          if(q+1>=L&&!final)return null;
+          parts+=b.slice(j,q);j=q+1;break
+        }
+        val=parts;i=j;
+        if(i<L&&b.charCodeAt(i)===13)i++;
+        if(i>=L&&!final)return null;
+      }else{
+        let a=b.indexOf(',',i),n=b.indexOf('\n',i);
+        let e;
+        if(n<0&&!final)return null;
+        if(n<0)n=L;
+        e=(a>=0&&a<n)?a:n;
+        if(!want||want[col])val=b.slice(i,e);else val=undefined;
+        if(val!==undefined&&e===n&&val.charCodeAt(val.length-1)===13)val=val.slice(0,-1);
+        i=e
+      }
+      if(want&&!want[col]&&val!==undefined)val=undefined;
+      out[col]=val===undefined?'':val;col++;
+      if(i>=L){if(!final)return null;return [out,i]}
+      const d=b.charCodeAt(i);
+      if(d===44){i++;continue}
+      if(d===10){i++;return [out,i]}
+      if(d===13){i++;if(b.charCodeAt(i)===10)i++;return [out,i]}
+      i++ // stray char after quote
+    }
+  }
+};
+LK.readText=async function(src,onChunk){ // src: File/Blob (browser) or async iterable of Buffers/strings
+  const dec=new TextDecoder('utf-8');
+  if(src.stream){const rd=src.stream().getReader();for(;;){const {done,value}=await rd.read();if(done)break;await onChunk(dec.decode(value,{stream:true}),false)}await onChunk(dec.decode(),true)}
+  else{for await(const ch of src)await onChunk(typeof ch==='string'?ch:dec.decode(ch,{stream:true}),false);await onChunk('',true)}
+};
+// Generic reader: finds the header row (first 60 rows) containing all `must` names; then keeps only wanted columns.
+LK.readTable=async function(src,spec,progress){
+  const must=spec.must.map(LK.norm);const kind=LK.kind?LK.kind(src):'csv';
+  if(kind==='xls')throw new Error('XLS');
+  const mk=()=>{let rows=[],hdr=null,idx=null,rowsSeen=0,pre=0,cs=null;
+    const onRow=r=>{
+      if(!hdr){pre++;const names=r.map(x=>LK.norm(x).replace(/^[a-z]{1,2}\|/,''));
+        if(must.every(m=>names.includes(m))){hdr=r.map(x=>String(x).trim());idx=spec.pick(hdr);if(cs){const w=[];for(const k in idx){const v=idx[k];if(v>=0)w[v]=true}cs.want=w}return}
+        if(pre>60)throw new Error('NOHDR');return}
+      rowsSeen++;spec.row(r,idx,rows)};
+    return {onRow,found:()=>!!hdr,setCs:c=>{cs=c},finish:(sheet)=>{if(!hdr)throw new Error('NOHDR');const miss=spec.required.filter(k=>idx[k]<0);if(miss.length)throw new Error('MISSING:'+miss.join(','));
+      return {rows:spec.done?spec.done(rows):rows,seen:rowsSeen,hdr,idx,sheet,optional_missing:Object.keys(idx).filter(k=>idx[k]<0&&!spec.required.includes(k))}}}};
+  if(kind==='xlsx'||kind==='xlsb')return LK.readXl(src,kind,mk,spec.sheetHint,progress);
+  const h=mk();const cs=new LK.CsvStream(h.onRow);h.setCs(cs);let cnt=0;
+  await LK.readText(src,async(t,f)=>{cs.feed(t,f);if(progress&&(++cnt%20===0))await progress(0)});
+  return h.finish('');
+};
+const find=(hdr,re,nth)=>{let n=0;for(let i=0;i<hdr.length;i++)if(re.test(LK.norm(hdr[i]))){if(!nth||n===nth-1)return i;n++}return -1};
+LK.SPEC={
+ inv:{must:['ISOMETRIC NO.','Spool No.'],required:['iso','sp','loc'],
+  pick:h=>({iso:find(h,/^isometric no\.?$/),sp:find(h,/^spool no\.?$/),bc:find(h,/^barcode$/),loc:find(h,/^location$/),area:find(h,/^area$/),
+    sr1n:find(h,/^sr1 number$/),sr1d:find(h,/\(sr1\)/),sr2n:find(h,/^sr2 number$/),sr2d:find(h,/\(sr2\)/),sr3n:find(h,/^sr3 number$/),sr3d:find(h,/\(sr3\)/),bunk:find(h,/bunker area date/),note:find(h,/^note$/),size:find(h,/^size$/)}),
+  row:(r,x,o)=>{const iso=(r[x.iso]||'').trim();if(!iso)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';o.push([iso,g('sp'),g('bc'),g('loc'),g('sr1n'),g('sr1d'),g('sr2n'),g('sr2d'),g('sr3n'),g('sr3d'),g('area'),g('note'),g('bunk'),g('size')])}},
+ spl:{must:['ISO Number','Spool No.','Barcode Number'],required:['iso','sp','bc','er'],
+  pick:h=>({iso:find(h,/^iso number$/),sp:find(h,/^spool no\.?$/),bc:find(h,/^barcode number$/),rev:find(h,/^iso rev no\.?$/),tp:find(h,/^testpack no\.?$/),rs:find(h,/^revision status$/),er:find(h,/^erected$/),ts:find(h,/^to site$/),len:find(h,/^spool length$/),pds:find(h,/^pds area$/),ln:find(h,/^line no$/),hold:find(h,/^hold status$/),mat:find(h,/^matrl type$/),paint:find(h,/^paint system$/),dia:find(h,/^spool diameter$/)}),
+  row:(r,x,o)=>{const iso=(r[x.iso]||'').trim();if(!iso)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';o.push([iso,g('sp'),g('bc'),g('rev'),g('tp'),g('rs'),g('er'),g('ts'),g('len'),g('pds'),g('ln'),g('hold'),g('mat'),g('paint'),g('dia')])}},
+ tp:{must:['TEST PACK NO'],sheetHint:/tracking/i,required:['tp','fc','ht'],
+  pick:h=>{const g=h.map(x=>String(x).replace(/^[A-Za-z]{1,2}\|/,''));return {tp:find(g,/^test pack no\.?$/),type:find(g,/^test type$/),fc:find(g,/^f\.c$/),tpc:find(g,/^tpc$/),rel:find(g,/^release$/,2),ht:find(g,/^h\.test$/),ptj:find(g,/^ptj reinest$|^ptj reinst$/),rein:find(g,/^reinst$/),air:find(g,/^air blowing$/),swc:find(g,/^seal weld const/),swq:find(g,/^seal weld qc/),st:find(g,/^status1$/),mat:find(g,/^mat$/)}},
+  row:(r,x,o)=>{const t=(r[x.tp]||'').trim();if(!t)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';o.push([t,g('type'),g('fc'),g('tpc'),g('rel'),g('ht'),g('ptj'),g('rein'),g('air'),g('swc'),g('swq'),g('st'),g('mat')])}},
+ wld:{must:['ISO Number','Spool No.','Weld No.','Weld Cat'],required:['iso','sp','no','cat','date'],
+  pick:h=>({iso:find(h,/^iso number$/),sp:find(h,/^spool no\.?$/),no:find(h,/^weld no\.?$/),cat:find(h,/^weld cat$/),typ:find(h,/^weld type$/),date:find(h,/^weld date$/),rs:find(h,/^revision status$/),fac:find(h,/^dia inch factor$/)}),
+  row:(r,x,o)=>{const iso=(r[x.iso]||'').trim();if(!iso)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';
+    const key=iso+'|'+g('sp')+'|'+g('no').toUpperCase()+'|'+g('cat')+'|'+g('rs');let m=o.wm;if(!m)m=o.wm=new Map();
+    const e=m.get(key);if(e){if(g('date')&&(!e[5]||g('date')>e[5]))e[5]=g('date');if(/^y$/i.test(g('fac')))e[7]='Y';return}
+    m.set(key,[iso,g('sp'),g('no'),g('cat'),g('typ'),g('date'),g('rs'),/^y$/i.test(g('fac'))?'Y':g('fac').toUpperCase()])},
+  done:o=>[...(o.wm?o.wm.values():[])]}
+};
+// Excel serial or ISO text -> yyyy-mm-dd; anything else is returned unchanged
+LK.fd=v=>{v=String(v==null?'':v).trim();if(/^\d{5}$/.test(v)&&+v>=20000&&+v<=70000)return new Date(Date.UTC(1899,11,30)+(+v)*864e5).toISOString().slice(0,10);return v};
+LK.dateFlag=(v,asof)=>{v=String(v||'').trim();if(!v)return '';const f=LK.fd(v);if(!/^\d{4}-\d\d-\d\d$/.test(f)){if(/^\d{5}$/.test(v))return '';return /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v)?'':'unread'}
+  if(f<'1901-01-01')return 'y1900';if(asof&&f>asof)return 'future';return ''};
+// Build the lookup index from three datasets (arrays of rows)
+LK.build=function(INV,SPL,WLD){
+  const K=(i,s)=>LK.norm(i).replace(/_/g,'-')+'|'+LK.norm(s);
+  const S=new Map(),B=new Map(),ISO=new Map();
+  const ent=(iso,sp)=>{const k=K(iso,sp);let e=S.get(k);if(!e){e={iso,sp,inv:[],spl:[],w:[]};S.set(k,e);const ik=LK.norm(iso).replace(/_/g,'-');let a=ISO.get(ik);if(!a)ISO.set(ik,a=[]);a.push(e)}return e};
+  const bc=(b,e)=>{b=String(b||'').trim();if(!b)return;let a=B.get(b);if(!a)B.set(b,a=[]);if(!a.includes(e))a.push(e)};
+  for(const r of INV){const e=ent(r[0],r[1]);e.inv.push(r);bc(r[2],e)}
+  for(const r of SPL){const e=ent(r[0],r[1]);e.spl.push(r);bc(r[2],e)}
+  for(const r of WLD){const e=ent(r[0],r[1]);e.w.push(r)}
+  return {S,B,ISO,K};
+};
+// Weld summary for an entity: active (non-cancelled) unique welds; field = cat set exactly {F}; C1/C2 replaces original
+LK.weldSummary=function(e){
+  const g=new Map();
+  for(const r of e.w){if(/cancel/i.test(r[6]))continue;const k=r[2].toUpperCase();let o=g.get(k);if(!o){o={no:r[2],cats:new Set(),typ:r[4],date:''};g.set(k,o)}o.cats.add(r[3]);if(r[5]&&(!o.date||r[5]>o.date))o.date=r[5];if(!o.typ)o.typ=r[4]}
+  const repl=new Set();for(const k of g.keys()){const m=/^(\d+)C[12]$/.exec(k);if(m&&g.has(m[1]))repl.add(m[1])}
+  const list=[...g.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,o])=>({no:o.no,cat:[...o.cats].sort().join('/'),typ:o.typ,date:o.date,field:o.cats.size===1&&o.cats.has('F'),replaced:repl.has(k)}));
+  const fld=list.filter(w=>w.field&&!w.replaced);
+  return {list,total:list.filter(w=>!w.replaced).length,field:fld.length,fieldDone:fld.filter(w=>w.date).length,cancelledRows:e.w.filter(r=>/cancel/i.test(r[6])).length};
+};
+
+// Next weld number for an ISO. Series = plain numbers (and C1/C2 variants count as their base number), shop and field share it; cancelled numbers stay used. SF### is a separate series, reported apart.
+LK.weldNext=function(ISO,iso){
+  const l=ISO.get(LK.norm(iso).replace(/_/g,'-'));if(!l||!l.length)return null;
+  let mx=0,mxLive=0,n=0,w=3,hasF=false;
+  for(const e of l)for(const r of e.w){if(r[7])hasF=true;if(r[7]!=='Y')continue;const no=String(r[2]||'').trim().toUpperCase();const m=/^(\d+)(?:C\d)?$/.exec(no);
+    if(m){const v=+m[1];n++;if(v>mx)mx=v;if(!/cancel/i.test(r[6])&&v>mxLive)mxLive=v;if(m[1].length>w)w=m[1].length}}
+  if(!hasF&&l.some(e=>e.w.length))return {nofac:true};
+  if(!n)return {none:true};
+  return {max:mx,maxLive:mxLive,next:mx+1,w,pad:v=>String(v).padStart(w,'0')}
+};
+LK.parseQuery=function(q){ // "ISO SPnnn" / "ISO_SPnnn" / "ISO-SPnnn" / just ISO
+  q=String(q||'').trim();if(!q)return null;
+  let m=/^(.*?)[\s_|,\-]+(SP\d+)$/i.exec(q);
+  if(m&&/\d/.test(m[1]))return {iso:m[1].trim(),sp:m[2].toUpperCase()};
+  m=/^(.*?)\s+(\d{1,3})$/.exec(q);if(m&&/-/.test(m[1]))return {iso:m[1].trim(),sp:'SP'+m[2].padStart(3,'0')};
+  return {iso:q,sp:''}
+};
+// TP stage: Fares's rule (25 Nov): latest recorded stage wins. No inference beyond dated fields.
+LK.stage=function(t){ // t = tp row [tp,type,fc,tpc,rel,ht,ptj,rein,air,swc,swq,st]
+  if(!t)return {key:'NA',date:''};
+  const air=t[8];let k,d;
+  if(t[5]||t[6]||t[7]){k='TEST';d=t[5]||t[6]||t[7]}else if(t[4]){k='REL';d=t[4]}else if(t[2]||t[3]){k='FC';d=t[2]||t[3]}else{k='UC';d=''}
+  return {key:k,date:d,air:air}};
+LK.circArea=c=>{const m=/-(1[A-Z]\d\d)-/.exec(c);return m?m[1]:''};
+LK.buildCircuits=function(IX,TP){
+  const C=new Map(),T=new Map();for(const t of TP)T.set(t[0],t);
+  for(const e of IX.S.values()){
+    const act=e.spl.filter(r=>!/cancel/i.test(r[5]));if(!act.length)continue;
+    const len=parseFloat(String(act[0][8]).replace(',','.'))||0;
+    const er=act.some(r=>r[6]&&!/^na$/i.test(r[6]))?'E':act.some(r=>/^na$/i.test(r[6]||''))?'U':'N';
+    const tps=new Set();act.forEach(r=>String(r[4]||'').split(',').forEach(t=>{t=t.trim();if(t)tps.add(t)}));
+    for(const t of tps){let c=C.get(t);if(!c){const tr=T.get(t);c={code:t,area:LK.circArea(t),tp:tr||null,st:LK.stage(tr),isos:new Map(),n:0,len:0,remLen:0,unkLen:0,E:0,U:0,N:0};C.set(t,c)}
+      let a=c.isos.get(e.iso);if(!a)c.isos.set(e.iso,a=[]);a.push({e,len,er});
+      c.n++;c.len+=len;c[er]++;if(er==='N')c.remLen+=len;else if(er==='U')c.unkLen+=len}
+  }
+  for(const t of TP)if(!C.has(t[0]))C.set(t[0],{code:t[0],area:LK.circArea(t[0]),tp:t,st:LK.stage(t),isos:new Map(),n:0,len:0,remLen:0,unkLen:0,E:0,U:0,N:0,nodump:true});
+  return C};
+if(typeof window!=='undefined')window.LK=LK;
+if(typeof module!=='undefined')module.exports=LK;
+
+// XLSX / XLSB streaming readers (no libraries). Uses Blob.slice + DecompressionStream('deflate-raw').
+(function(){
+const LK=typeof module!=='undefined'?require('./core.js'):window.LK;
+const u32=(b,o)=>(b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0,u16=(b,o)=>b[o]|(b[o+1]<<8);
+const td=new TextDecoder('utf-8');
+const sliceBuf=async(f,a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer());
+LK.kind=f=>{const n=String(f.name||'').toLowerCase();if(/\.xlsb$/.test(n))return 'xlsb';if(/\.xlsx$|\.xlsm$/.test(n))return 'xlsx';if(/\.xls$/.test(n))return 'xls';return 'csv'};
+LK.openZip=async f=>{
+  const size=f.size,tail=await sliceBuf(f,Math.max(0,size-66000),size);let e=-1;
+  for(let i=tail.length-22;i>=0;i--)if(tail[i]===0x50&&tail[i+1]===0x4b&&tail[i+2]===5&&tail[i+3]===6){e=i;break}
+  if(e<0)throw new Error('NOZIP');
+  const n=u16(tail,e+10),cdSize=u32(tail,e+12),cdOff=u32(tail,e+16);
+  if(cdOff===0xffffffff||n===0xffff)throw new Error('ZIP64');
+  const cd=await sliceBuf(f,cdOff,cdOff+cdSize);const E={};let p=0;
+  for(let i=0;i<n;i++){if(u32(cd,p)!==0x02014b50)throw new Error('NOZIP');
+    const meth=u16(cd,p+10),cs=u32(cd,p+20),us=u32(cd,p+24),nl=u16(cd,p+28),el=u16(cd,p+30),cl=u16(cd,p+32),lo=u32(cd,p+42);
+    E[td.decode(cd.subarray(p+46,p+46+nl))]={meth,cs,us,lo};p+=46+nl+el+cl}
+  return {f,E,async stream(name){const m=E[name];if(!m)throw new Error('NOENTRY:'+name);
+    const lh=await sliceBuf(f,m.lo,m.lo+30);const ds=m.lo+30+u16(lh,26)+u16(lh,28);
+    let s=f.slice(ds,ds+m.cs).stream();if(m.meth===8)s=s.pipeThrough(new DecompressionStream('deflate-raw'));else if(m.meth!==0)throw new Error('METHOD');return s},
+   async bytes(name){const rd=(await this.stream(name)).getReader();const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length}const o=new Uint8Array(n);let q=0;for(const x of parts){o.set(x,q);q+=x.length}return o}}
+};
+const ent=s=>s.indexOf('&')<0?s:s.replace(/&(#x[0-9a-f]+|#\d+|lt|gt|amp|quot|apos);/gi,(m,g)=>g[0]==='#'?String.fromCodePoint(g[1]==='x'||g[1]==='X'?parseInt(g.slice(2),16):+g.slice(1)):({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"}[g.toLowerCase()]));
+async function eachText(stream,cb){const rd=stream.getReader(),dec=new TextDecoder('utf-8');for(;;){const {done,value}=await rd.read();if(done)break;if(await cb(dec.decode(value,{stream:true}))===false){try{rd.cancel()}catch(e){}return}}const t=dec.decode();if(t)await cb(t)}
+const colIdx=r=>{let n=0;for(let i=0;i<r.length;i++){const c=r.charCodeAt(i);if(c>=65&&c<=90)n=n*26+c-64;else if(c>=97&&c<=122)n=n*26+c-96;else break}return n-1};
+// ---------- XLSX
+LK.xlsxSheets=async z=>{
+  const wb=td.decode(await z.bytes('xl/workbook.xml')),rl=td.decode(await z.bytes('xl/_rels/workbook.xml.rels'));const rel={};
+  for(const m of rl.matchAll(/<Relationship\b[^>]*>/g)){const a=m[0],id=/\bId="([^"]*)"/.exec(a),t=/\bTarget="([^"]*)"/.exec(a);if(id&&t)rel[id[1]]=t[1]}
+  const out=[];for(const m of wb.matchAll(/<sheet\b[^>]*>/g)){const a=m[0],nm=/\bname="([^"]*)"/.exec(a),id=/\br:id="([^"]*)"/.exec(a);if(nm&&id&&rel[id[1]]){let t=rel[id[1]];t=t[0]==='/'?t.slice(1):'xl/'+t;out.push({name:ent(nm[1]),path:t})}}
+  return out};
+LK.xlsxShared=async z=>{const S=[];if(!z.E['xl/sharedStrings.xml'])return S;let buf='';
+  await eachText(await z.stream('xl/sharedStrings.xml'),t=>{buf+=t;let p=0;for(;;){const a=buf.indexOf('<si',p);if(a<0)break;if(buf[a+3]!=='>'&&buf[a+3]!==' '&&buf[a+3]!=='/'){p=a+3;continue}const b=buf.indexOf('</si>',a);const sc=buf.indexOf('/>',a);
+      if(b<0){if(sc>=0&&sc<buf.indexOf('>',a)+1&&buf[sc-1]!=='t'){}break}
+      const x=buf.slice(a,b);let s='';for(const m of x.matchAll(/<t\b[^>]*?(?:\/>|>([^<]*)<\/t>)/g))s+=m[1]||'';S.push(ent(s));p=b+5}
+    buf=buf.slice(p)});return S};
+LK.xlsxRows=async(z,path,S,onRow,prog)=>{let buf='',nrow=0,stop=false;
+  await eachText(await z.stream(path),async t=>{buf+=t;let p=0;
+    for(;;){const a=buf.indexOf('<row',p);if(a<0)break;const gt=buf.indexOf('>',a);if(gt<0)break;
+      let b,body;if(buf[gt-1]==='/'){b=gt+1;body=''}else{const c=buf.indexOf('</row>',gt);if(c<0)break;body=buf.slice(gt+1,c);b=c+6}
+      const row=[];const re=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;let m;
+      while((m=re.exec(body))){const at=m[1],inner=m[2]||'';const r=/\br="([A-Za-z]+)\d+"/.exec(at);const ci=r?colIdx(r[1]):row.length;const ty=/\bt="(\w+)"/.exec(at);let v='';
+        if(inner){if(ty&&ty[1]==='inlineStr'){for(const q of inner.matchAll(/<t\b[^>]*>([^<]*)<\/t>/g))v+=ent(q[1])}else{const vm=/<v>([^<]*)<\/v>/.exec(inner);if(vm){v=vm[1];if(ty&&ty[1]==='s')v=S[+v]??'';else if(ty&&(ty[1]==='str'))v=ent(v);else if(ty&&ty[1]==='b')v=v==='1'?'1':'0';else if((!ty||ty[1]==='n')&&/^-?\d+\.\d{10,}$/.test(v))v=String(+(+v).toPrecision(12))}}}
+        while(row.length<ci)row.push('');row[ci]=v}
+      nrow++;p=b;try{onRow(row)}catch(e){stop=e;return false}
+      if(prog&&nrow%2000===0)await prog(nrow)}
+    buf=buf.slice(p)});
+  if(stop)throw stop};
+// ---------- XLSB
+const rdVar=(b,p)=>{let i=b[p++];if(i&0x80)i=(i&0x7f)|(b[p++]<<7);let l=0,sh=0;for(let k=0;k<4;k++){const c=b[p++];l|=(c&0x7f)<<sh;sh+=7;if(!(c&0x80))break}return [i,l,p]};
+const wstr=(b,o)=>{const n=u32(b,o);return [new TextDecoder('utf-16le').decode(b.subarray(o+4,o+4+2*n)),o+4+2*n]};
+LK.xlsbSheets=async z=>{
+  const wb=await z.bytes('xl/workbook.bin'),rl=td.decode(await z.bytes('xl/_rels/workbook.bin.rels'));const rel={};
+  for(const m of rl.matchAll(/<Relationship\b[^>]*>/g)){const a=m[0],id=/\bId="([^"]*)"/.exec(a),t=/\bTarget="([^"]*)"/.exec(a);if(id&&t)rel[id[1]]=t[1]}
+  const out=[];let p=0;while(p<wb.length){const [i,l,q]=rdVar(wb,p);if(i===156){const [rid,o]=wstr(wb,q+8);const [nm]=wstr(wb,o);if(rel[rid]){let t=rel[rid];t=t[0]==='/'?t.slice(1):'xl/'+t;out.push({name:nm,path:t})}}p=q+l}
+  return out};
+LK.xlsbShared=async z=>{const S=[];if(!z.E['xl/sharedStrings.bin'])return S;const b=await z.bytes('xl/sharedStrings.bin');let p=0;
+  while(p<b.length){const [i,l,q]=rdVar(b,p);if(i===19){S.push(wstr(b,q+1)[0])}p=q+l}return S};
+LK.xlsbRows=async(z,path,S,onRow,prog)=>{
+  const rd=(await z.stream(path)).getReader();let buf=new Uint8Array(0),pos=0,eof=false,row=null,nrow=0;
+  const dv=new DataView(new ArrayBuffer(8)),u16d=new TextDecoder('utf-16le');
+  const flush=()=>{if(row===null)return;const r=row;row=null;nrow++;onRow(r)};
+  const num=v=>{if(Number.isInteger(v)&&Math.abs(v)<1e15)return String(v);return String(+v.toPrecision(12))};
+  while(true){
+    if(buf.length-pos<(1<<20)&&!eof){const {done,value}=await rd.read();if(done)eof=true;else{const nb=new Uint8Array(buf.length-pos+value.length);nb.set(buf.subarray(pos));nb.set(value,buf.length-pos);buf=nb;pos=0}}
+    if(pos>=buf.length)break;
+    if(buf.length-pos<6&&!eof)continue;
+    const [i,l,q]=rdVar(buf,pos);
+    if(q+l>buf.length&&!eof){const {done,value}=await rd.read();if(done)eof=true;else{const nb=new Uint8Array(buf.length-pos+value.length);nb.set(buf.subarray(pos));nb.set(value,buf.length-pos);buf=nb;pos=0}continue}
+    const d=q;
+    if(i===0){flush();row=[];if(prog&&nrow%5000===0&&nrow)await prog(nrow)}
+    else if(row!==null&&i>=1&&i<=13){const col=u32(buf,d),dd=d+8;let v='';
+      if(i===7)v=S[u32(buf,dd)]??'';
+      else if(i===5||i===9){dv.setUint8(0,0);for(let k=0;k<8;k++)dv.setUint8(k,buf[dd+k]);v=num(dv.getFloat64(0,true))}
+      else if(i===2){const r=u32(buf,dd);let x;if(r&2)x=r>>2;else{dv.setUint32(0,0,true);dv.setUint32(4,(r&0xfffffffc)>>>0,true);x=dv.getFloat64(0,true)}if(r&1)x/=100;v=num(x)}
+      else if(i===4||i===10)v=String(buf[dd]);
+      else if(i===6||i===8){const n=u32(buf,dd);v=u16d.decode(buf.subarray(dd+4,dd+4+2*n))}
+      while(row.length<col)row.push('');row[col]=v}
+    pos=q+l;
+  }
+  flush()};
+// ---------- sheet driver: tries sheets in order (hinted first) until onRow's header detection succeeds
+LK.readXl=async(file,kind,mk,hint,prog)=>{
+  let z;try{z=await LK.openZip(file)}catch(e){throw new Error(e.message==='ZIP64'?'ZIP64':'NOZIP')}
+  const sheets=await (kind==='xlsb'?LK.xlsbSheets(z):LK.xlsxSheets(z));if(!sheets.length)throw new Error('NOHDR');
+  if(hint)sheets.sort((a,b)=>(hint.test(b.name)?1:0)-(hint.test(a.name)?1:0));
+  const S=await (kind==='xlsb'?LK.xlsbShared(z):LK.xlsxShared(z));let last;
+  for(const sh of sheets){const h=mk();try{await (kind==='xlsb'?LK.xlsbRows:LK.xlsxRows)(z,sh.path,S,h.onRow,prog);return h.finish(sh.name)}catch(e){if(String(e&&e.message)==='NOHDR'&&!h.found()){last=e;continue}throw e}}
+  throw last||new Error('NOHDR')};
+if(typeof module!=='undefined')module.exports=LK;
+})();
+</script><script>window.__D={"inv":"H4sIAAAAAAACA4uOBQApu0wNAgAAAA==","spl":"H4sIAAAAAAACA4uOBQApu0wNAgAAAA==","wld":"H4sIAAAAAAACA4uOBQApu0wNAgAAAA==","tp":"H4sIAAAAAAACA4uOBQApu0wNAgAAAA=="};window.__M={"built":0};</script><script>(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=s=>'<bdi dir="ltr">'+esc(s)+'</bdi>';
+const SNAP='';
+let DATA={inv:null,spl:null,wld:null,tp:null},ASOF={inv:SNAP,spl:SNAP,wld:SNAP,tp:SNAP},SRC={inv:'',spl:'',wld:'',tp:''},IX=null;
+const NAMES={inv:'الجرد (Inventory)',spl:'Spool Dump',wld:'Weld Dump',tp:'TP Technip'};
+// ---- IndexedDB
+const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('lk1',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const TO=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('IDB timeout')),ms))]);
+const dbGet0=async k=>{const d=await db();return new Promise((res,rej)=>{const q=d.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+let idbDead=false;const dbGet=k=>idbDead?Promise.reject(new Error('IDB off')):TO(dbGet0(k),2500).catch(e=>{idbDead=true;throw e});
+const dbPut0=async(k,v)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})};
+const dbPut=(k,v)=>TO(dbPut0(k,v),20000);
+const dbDel=async k=>{const d=await db();return new Promise((res)=>{const t=d.transaction('s','readwrite');t.objectStore('s').delete(k);t.oncomplete=()=>res()})};
+function inflateRaw(src,start){let pos=start,bb=0,bc=0;const out=[];let o=new Uint8Array(1<<20),op=0;
+const need=n=>{while(bc<n){bb|=src[pos++]<<bc;bc+=8}};const bits=n=>{if(!n)return 0;need(n);const v=bb&((1<<n)-1);bb>>>=n;bc-=n;return v};
+const put=b=>{if(op===o.length){const t=new Uint8Array(o.length*2);t.set(o);o=t}o[op++]=b};
+const mk=l=>{const c=new Uint16Array(16),s=new Uint16Array(16),sy=new Uint16Array(l.length);for(const x of l)c[x]++;c[0]=0;for(let i=1;i<16;i++)s[i]=s[i-1]+c[i-1];for(let i=0;i<l.length;i++)if(l[i])sy[s[l[i]]++]=i;return{c,sy}};
+const dec=t=>{let code=0,first=0,idx=0;for(let len=1;len<16;len++){code|=bits(1);const cnt=t.c[len];if(code-cnt<first)return t.sy[idx+(code-first)];idx+=cnt;first+=cnt;first<<=1;code<<=1}throw new Error('inflate')};
+const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+let fl,fd;{const l=new Uint8Array(288);for(let i=0;i<144;i++)l[i]=8;for(let i=144;i<256;i++)l[i]=9;for(let i=256;i<280;i++)l[i]=7;for(let i=280;i<288;i++)l[i]=8;fl=mk(l);fd=mk(new Uint8Array(30).fill(5))}
+let last;do{last=bits(1);const t=bits(2);if(t===0){bb=0;bc=0;const n=src[pos]|src[pos+1]<<8;pos+=4;for(let i=0;i<n;i++)put(src[pos++])}else{let lt,dt;if(t===1){lt=fl;dt=fd}else{const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],l=new Uint8Array(19);for(let i=0;i<nc;i++)l[ord[i]]=bits(3);const ct=mk(l),ls=new Uint8Array(nl+nd);let k=0;while(k<nl+nd){const s=dec(ct);if(s<16)ls[k++]=s;else{let p=0,r;if(s===16){p=ls[k-1];r=3+bits(2)}else if(s===17)r=3+bits(3);else r=11+bits(7);while(r--)ls[k++]=p}}lt=mk(ls.subarray(0,nl));dt=mk(ls.subarray(nl))}
+for(;;){const s=dec(lt);if(s<256)put(s);else if(s===256)break;else{const si=s-257,len=LB[si]+bits(LE[si]),ds=dec(dt),dist=DB[ds]+bits(DE[ds]);for(let i=0;i<len;i++)put(o[op-dist])}}}}while(!last);
+return o.subarray(0,op)}
+async function gunzipJSON(b64){if(b64.slice(0,4)==='RAW:')return JSON.parse(decodeURIComponent(escape(atob(b64.slice(4)))));
+  const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  if(typeof DecompressionStream==='undefined'){let p=10;const f=bin[3];if(f&4)p+=2+(bin[p]|bin[p+1]<<8);if(f&8)while(bin[p++]);if(f&16)while(bin[p++]);if(f&2)p+=2;return JSON.parse(new TextDecoder().decode(inflateRaw(bin,p)))}
+  const ds=new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')));return JSON.parse(await ds.text())}
+function rebuild(){IX=LK.build(DATA.inv,DATA.spl,DATA.wld);CI=LK.buildCircuits(IX,DATA.tp);CV=null;if(window.circRefresh)window.circRefresh()}
+let CI=null,CV=null,LASTISO='';
+function stat(){
+  const has=k=>DATA[k]&&DATA[k].length>0;const ks=(window.__NOTP?['inv','spl','wld']:['inv','spl','wld','tp']);
+  const ds=ks.filter(has).map(k=>ASOF[k]);const same=ds.every(d=>d===ds[0]);
+  $('asof').innerHTML=ks.map(k=>'<div>'+NAMES[k]+': '+(has(k)?'<b>'+L(ASOF[k])+'</b> <span class="mut">('+SRC[k]+', '+DATA[k].length.toLocaleString('en')+' صف)</span>':'<span class="mut">لسه ما اترفعش</span>')+'</div>').join('')+
+   (same?'':'<div class="warn">تنبيه: تواريخ الملفات مختلفة. النتيجة بتجمع ملفات من أيام مختلفة.</div>');
+  $('banner').innerHTML=(ds.length?'بيانات بتاريخ '+L(ds.slice().sort()[0])+(same?'':' (وفيه ملفات أحدث)')+' &mdash; مش حالة حية. ':'مفيش بيانات متخزنة. افتح "تحديث البيانات" وارفع الملفات. ')+'الحالة هنا حالة إنشائية فقط (construction status)، مش QC ولا قبول اختبار.';
+}
+async function init(){
+  $('q1').disabled=$('q2').disabled=$('q3').disabled=false;
+  $('msg').textContent='جاري تحميل البيانات...';const errs=[];
+  const M=window.__M||{};
+  for(const k of ['inv','spl','wld','tp']){
+    DATA[k]=[];
+    let o=null;try{o=await dbGet(k)}catch(e){o=null}
+    try{
+      if(o&&(o.t||0)>(M.built||0)){DATA[k]=o.rows;ASOF[k]=o.asof;SRC[k]='مرفوع: '+o.name}
+      else{DATA[k]=await gunzipJSON(window.__D[k]);if(DATA[k].length&&M.asof&&M.asof[k]){ASOF[k]=M.asof[k];SRC[k]=M.src[k]}}
+    }catch(e){DATA[k]=[];errs.push(NAMES[k]+': '+(e&&e.message||e))}
+    $('msg').textContent='جاري تحميل البيانات... '+NAMES[k];await new Promise(r=>setTimeout(r,0));
+  }
+  try{rebuild();stat();$('msg').textContent=errs.length?'مشكلة في تحميل: '+errs.join(' | ')+'. جرب ترفع الملفات تاني من تحديث البيانات.':''}catch(e){$('msg').textContent='فشل تحميل البيانات: '+(e&&e.message||e)}
+}
+// ---- upload
+const ERR=e=>{const m=String(e&&e.message||e);if(m==='XLS')return 'ملفات XLS القديمة مش مدعومة. احفظ الملف في Excel بصيغة XLSX أو XLSB أو CSV.';if(m==='NOZIP'||m==='METHOD')return 'الملف مش XLSX/XLSB سليم أو تالف.';if(m==='ZIP64')return 'الملف كبير جدا لقراءته هنا (ZIP64). احفظه بدون الأعمدة الزيادة أو بصيغة CSV.';if(m.startsWith('NOENTRY'))return 'الملف ناقص أجزاء داخلية، مش XLSX/XLSB سليم.';if(m==='NOHDR')return 'مش لاقي صف العناوين في أول 60 صف. تأكد إن الملف CSV وإنه الملف الصح.';if(m.startsWith('MISSING:'))return 'ناقص عمود مطلوب: '+m.slice(8)+'. الملف ده مش النوع المختار أو العناوين اتغيرت.';return 'خطأ: '+m};
+async function upload(k,file){
+  const out=$('up_'+k);const asof=$('asofin').value;
+  if(!asof){out.innerHTML='<span class="bad">اختار تاريخ الملف الأول (as-of).</span>';return}
+  if(!/\.(csv|xlsx|xlsm|xlsb)$/i.test(file.name)){out.innerHTML='<span class="bad">نوع الملف مش مدعوم. ارفع CSV أو XLSX أو XLSB. ملفات XLS القديمة احفظها الأول بصيغة XLSX.</span>';return}
+  if(DATA[k]&&DATA[k].length&&asof<ASOF[k]){out.innerHTML='<span class="bad">مرفوض: التاريخ '+L(asof)+' أقدم من الحالي '+L(ASOF[k])+'.</span>';return}
+  if(DATA[k]&&DATA[k].length&&asof===ASOF[k]&&!confirm(T('نفس التاريخ مرفوع قبل كده. استبدال؟')))return;
+  out.textContent='جاري القراءة...';const t0=performance.now();
+  try{
+    const r=await LK.readTable(file,LK.SPEC[k],async n=>{out.textContent=n?'جاري القراءة... '+n.toLocaleString('en')+' صف':'جاري القراءة...';await new Promise(r=>setTimeout(r,0))});
+    if(!r.rows.length){out.innerHTML='<span class="bad">الملف مفيهوش صفوف.</span>';return}
+    DATA[k]=r.rows;ASOF[k]=asof;SRC[k]='مرفوع: '+file.name;
+    let kept=true;if(idbDead)kept=false;else{try{await TO(dbPut0(k,{rows:r.rows,asof,name:file.name,t:Date.now()}),8000)}catch(e){kept=false}}
+    rebuild();stat();
+    out.innerHTML='<span class="ok">تم: '+(r.sheet?'(شيت '+esc(r.sheet)+') ':'')+r.rows.length.toLocaleString('en')+' صف في '+((performance.now()-t0)/1000).toFixed(1)+' ث.</span>'+(r.optional_missing.length?' <span class="warn">أعمدة اختيارية مش موجودة: '+esc(r.optional_missing.join(', '))+'</span>':'');
+    const others=(window.__NOTP?['inv','spl','wld']:['inv','spl','wld','tp']).filter(x=>x!==k).map(x=>'<div>• '+NAMES[x]+' '+(DATA[x].length?L(ASOF[x]):'<span class="mut">لسه ما اترفعش</span>')+'</div>').join('');
+    if(!kept)out.innerHTML+='<div class="warn">المتصفح مش بيحفظ البيانات. الملف شغال دلوقتي بس، وهيرجع فاضي لما تقفل الصفحة. استخدم Save updated tool.</div>';
+    out.innerHTML+='<div class="ok" style="margin-top:4px">اتحدّث: '+NAMES[k]+' بس. الباقي زي ما هو:'+others+'</div>';
+    run();
+  }catch(e){out.innerHTML='<span class="bad">'+esc(ERR(e))+'</span>'}
+}
+async function reset(){if(!confirm(T('مسح البيانات المرفوعة من المتصفح؟')))return;for(const k of ['inv','spl','wld','tp'])await dbDel(k);location.reload()}
+
+async function gzB64(obj){if(typeof CompressionStream==='undefined')return 'RAW:'+btoa(unescape(encodeURIComponent(JSON.stringify(obj))));const cs=new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip')));const buf=new Uint8Array(await cs.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)}
+async function buildExport(){
+  const tpl=document.getElementById('tpl').textContent.replace(/<@\/script/gi,'<\/script');
+  const Dn={};for(const k of ['inv','spl','wld','tp'])Dn[k]=await gzB64(DATA[k]);
+  const meta=JSON.stringify({built:Date.now(),asof:ASOF,src:SRC});
+  const enc=t=>t.replace(/<\/script/gi,'<@/script');
+  const out=tpl.replace(/@@(DATA|META|TPL)@@/g,(m,k)=>k==='DATA'?JSON.stringify(Dn):k==='META'?meta.replace(/<\/script/gi,'<\\/script'):enc(tpl));
+  return new Blob([out],{type:'text/html'})}
+async function saveTool(){const m=$('savemsg');m.textContent='جاري تجهيز الملف...';
+  try{const b=await buildExport();window.__lastExport=b;const d=['inv','spl','wld','tp'].map(k=>ASOF[k]).sort().pop();
+    const url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='Spool_Management_'+d+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    m.textContent='تم تجهيز الملف Spool_Management_'+d+'.html ('+(b.size/1048576).toFixed(1)+' MB). فيه البيانات المحدّثة جوّاه. ابعته للموبايل وافتحه.'}
+  catch(e){m.textContent='مقدرتش أجهّز الملف: '+(e&&e.message||e)}}
+// ---- display
+const FL={unread:'تاريخ مش مقروء',y1900:'تاريخ 1900 (شاذ)',future:'تاريخ بعد تاريخ اللقطة'};
+function dv(v,asof){if(!v)return '<span class="mut">فاضي</span>';const f=LK.fd(v),fl=LK.dateFlag(v,asof);return L(f)+(fl?' <span class="flag">'+FL[fl]+'</span>':'')}
+function wnBox(iso){const X=LK.weldNext(IX.ISO,iso);if(!X)return '';if(X.nofac)return '<div class="wn"><div class="mut">رقم اللحام: ملف Weld Dump مفيهوش عمود Dia Inch Factor.</div></div>';if(X.none)return '<div class="wn"><div class="mut">رقم اللحام: مفيش لحامات Y مسجلة للـ ISO ده.</div></div>';
+  return '<div class="wn"><div class="wr"><span>أعلى رقم لحام (Y) في الـ ISO</span><b>'+X.pad(X.max)+'</b></div>'+(X.max!==X.maxLive?'<div class="mut" style="font-size:12.5px">الرقم '+X.pad(X.max)+' لحام ملغي (Cancelled).</div>':'')+'</div>'}
+const uniq=(l,f)=>[...new Set(l.map(f).filter(Boolean))];
+
+const FC=(()=>{const Y='#f2c200',DB='#14316b',W='#ffffff',BK='#1a1a1a',R='#d62828',G='#2e9d4a',LB='#6ab7e6',OR='#f08a1c',BL='#1f6fd1',BR='#7a4a21',VI='#8b4fb8',OC='#c99a1b',GY='#c5c7c4';
+const g=(codes,name,cols,note)=>codes.split(' ').map(c=>[c,{n:name,c:cols,note}]);
+return Object.fromEntries([].concat(
+g('GAS HRG REG','أصفر',[Y]),g('CND CNT HPC MPC LPC PCD','أزرق غامق + أبيض',[DB,W]),g('HPF','بنفسجي غامق',['#4b1d6e']),g('SVH SGS','أصفر مغرة (Yellow ochre)',[OC]),
+g('LPG CLG','أحمر + أخضر',[R,G]),g('KER','أزرق فاتح + أصفر',[LB,Y]),g('NAP','بني + بنفسجي',[BR,VI]),g('GAL HGO FLO DSO','برتقالي + أزرق',[OR,BL]),
+g('VGO MGO LGO','أزرق غامق + أسود',[DB,BK]),g('ASW AWA OSW OWS PRW SLD WHW CPD WTW','أزرق غامق',[DB]),g('TRW','أزرق فاتح',[LB]),g('RES','أسود + أخضر',[BK,G]),
+g('HFL LFL LBL','برتقالي',[OR]),g('NIT','أبيض',[W]),g('HYD','أصفر + أحمر',[Y,R]),g('AMN AMW','بني فاتح',['#a9794a']),g('SUL','أصفر خردلي (Mustard)',['#d4a017']),
+g('CAU CAW CSA','بنفسجي RAL 4001',['#8a5a83']),g('INA UTA AIR ATM VEG','أزرق فاتح RAL 5012',['#3b83bd']),
+g('LPS','باند أحمر واحد',[R]),g('LMS MMS MPS STE','باندين أحمر',[R,R]),g('HPS HSS ISS','3 باندات أحمر',[R,R,R]),
+g('PWA','أخضر فاتح RAL 6017 + باند أزرق',['#4c9141',BL]),
+g('BFW DTW DWA CWR CWS RWA SNW STW TPW UWA WAT CBD HBW IWW IBD CLD','أخضر مصفر RAL 6018',['#57a639']),
+g('CFH FLH FUG NTG','أصفر زعفران RAL 1017',['#f3a505']),g('FWA','أحمر كارمين RAL 3002',['#a2231d']),
+g('PRO HCB SLH SLP HYH BDH','رمادي فاتح RAL 7035 (بدون باند)',[GY]),
+g('ATS','رمادي RAL 7035 + باند ليموني',[GY,'#bfd730']),g('CAT','رمادي RAL 7035 + باند ذهبي',[GY,'#d4a72c']),g('CHP','رمادي RAL 7035 + باند وردي',[GY,'#f4a6c0']),
+g('CSW','رمادي RAL 7035 + باند سلموني',[GY,'#fa8072']),g('PHO','رمادي RAL 7035 + باند برونزي',[GY,'#cd7f32']),g('HYP','رمادي RAL 7035 + باند قرمزي',[GY,'#dc143c'])));})();
+function fluidChip(iso){const f=((String(iso||'').split(/[-_]/))[1]||'').toUpperCase();if(!f)return '';const x=FC[f];
+  if(!x)return '<div class="fl"><span class="mut">'+esc(f)+': مش في جدول الألوان</span></div>';
+  return '<div class="fl"><span class="sw">'+x.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span> '+x.n+' <span class="mut">('+esc(f)+')</span></div>'}
+function paintChip(code,iso){const c=String(code||'').trim().toUpperCase();
+  if(c==='A1')return fluidChip(iso);
+  if(c==='A2')return '<div class="fl"><span class="sw"><i style="background:#c0c0c0"></i></span> فضي</div>';
+  if(c==='A4')return '<div class="fl"><span class="sw"><i style="background:#2b2b2b"></i></span> غامق</div>';
+  return ''}
+function lineCard(iso){const l=IX.ISO.get(LK.norm(iso).replace(/_/g,'-'))||[];
+  let len=0;const tps=[],ln=[],pds=[],rev=[],mat=[],pt=[],dia=[];
+  for(const e of l){for(const r of e.spl){if(/cancel/i.test(r[5]))continue;tps.push(r[4]);ln.push(r[10]);pds.push(r[9]);rev.push(r[3]);mat.push(r[12]);pt.push(r[13]);dia.push(r[14])}
+    const r0=e.spl.find(r=>!/cancel/i.test(r[5]));if(r0)len+=parseFloat(r0[8])||0}
+  const kv=(t,v)=>v?'<span>'+t+'</span><b>'+v+'</b>':'';
+  return '<div class="card"><div class="hd">'+L(iso)+'</div>'+wnBox(iso)+'<div class="kv" style="margin-top:8px">'+kv('TP',uniq(tps,x=>x).map(L).join('<br>'))+kv('Line',uniq(ln,x=>x).map(L).join(' ، '))+kv('PDS',uniq(pds,x=>x).map(L).join(' ، '))+kv('ISO Rev',uniq(rev,x=>x).map(L).join(' ، '))+kv('الخامة (Material)',uniq(mat,x=>x).map(L).join(' ، '))+kv('الدهان (Paint System)',uniq(pt,x=>x).map(L).join(' ، ')+uniq(pt,x=>x).map(p=>paintChip(p,iso)).join(''))+kv('قطر الخط (بوصة)',(()=>{const v=dia.map(x=>parseFloat(x)).filter(x=>x>0);return v.length?L(String(Math.max(...v))):''})())+kv('السبولات',String(l.length))+kv('الطول الكلي',len?(Math.round(len*10)/10)+' م':'')+'</div></div>'}
+function spoolBtn(e){const ws=LK.weldSummary(e);
+  const at=e.inv.length?(e.inv.some(r=>/at site/i.test(r[3]))?['c-g','في الموقع (AT SITE)']:['c-y','الموقع: '+(e.inv[0][3]||'فاضي')]):['c-n','مش في الجرد'];
+  const er=e.spl.map(r=>r[6]);const eh=!e.spl.length?['c-n','مش في Spool Dump']:er.some(x=>x&&!/^na$/i.test(x))?['c-g','Erected: متركّب (Spool Dump)']:er.some(x=>/^na$/i.test(x))?['c-n','Erected: NA غير معروف']:['c-r','Erected: مفيش تاريخ مسجل'];
+  const wh=!e.w.length?['c-n','مفيش لحامات']:!ws.field?['c-n','مفيش لحامات ميدانية']:['c-'+(ws.fieldDone===ws.field?'g':'r'),'لحامات ميدانية: '+ws.fieldDone+'/'+ws.field];
+  const bc=(e.spl[0]&&e.spl[0][2])||(e.inv[0]&&e.inv[0][2])||'';const r0=e.spl[0];
+  return '<button class="item" data-sp="'+esc(e.sp)+'"><div class="l1">'+esc(e.sp)+(bc?' &nbsp; <span class="mut" style="font-weight:400">'+esc(bc)+'</span>':'')+'</div><div class="chips" style="margin:6px 0 0">'+[at,eh,wh].map(c=>'<span class="chip '+c[0]+'">'+c[1]+'</span>').join('')+'</div>'+(r0&&r0[8]?'<div class="l2"><span>الطول '+esc(r0[8])+' م</span></div>':'')+'</button>'}
+function lineView(iso){const l=(IX.ISO.get(LK.norm(iso).replace(/_/g,'-'))||[]).slice().sort((a,b)=>a.sp.localeCompare(b.sp,undefined,{numeric:true}));
+  return lineCard(iso)+'<h3>السبولات ('+l.length+')</h3>'+l.map(spoolBtn).join('')}
+function card(e){
+  const ws=LK.weldSummary(e);const s=e.spl[0],inv=e.inv;const flags=[];
+  let h='<div class="card"><div class="hd">'+L(e.iso)+' &nbsp; '+L(e.sp)+'</div>';
+  {const at=inv.length?inv.some(r=>/at site/i.test(r[3]))?['c-g','في الموقع (AT SITE)']:['c-y','الموقع: '+(inv[0][3]||'فاضي')]:['c-n','مش في الجرد'];
+   const er=e.spl.map(r=>r[6]);const eh=!e.spl.length?['c-n','مش في Spool Dump']:er.some(x=>x&&!/^na$/i.test(x))?['c-g','Erected: متركّب (Spool Dump)']:er.some(x=>/^na$/i.test(x))?['c-n','Erected: NA غير معروف']:['c-r','Erected: مفيش تاريخ مسجل'];
+   const wh=!e.w.length?['c-n','مفيش لحامات في Weld Dump']:!ws.field?['c-n','مفيش لحامات ميدانية']:ws.fieldDone===ws.field?['c-g','لحامات ميدانية: '+ws.fieldDone+'/'+ws.field+' متلحمة']:['c-r','لحامات ميدانية: '+ws.fieldDone+'/'+ws.field+' متلحمة'];
+   h+='<div class="chips">'+[at,eh,wh].map(c=>'<span class="chip '+c[0]+'">'+c[1]+'</span>').join('')+'</div>';}
+  const bcs=[...new Set([...inv.map(r=>r[2]),...e.spl.map(r=>r[2])].filter(Boolean))];
+  h+='<div class="kv"><span>الباركود</span><b>'+(bcs.length?bcs.map(L).join(' ، '):'<span class="mut">غير مسجل</span>')+'</b>';
+  if(s)h+='<span>TP</span><b>'+(s[4]?L(s[4]):'<span class="mut">فاضي</span>')+'</b><span>Line</span><b>'+L(s[10]||'-')+'</b><span>الطول</span><b>'+L(s[8]||'-')+'</b><span>PDS</span><b>'+L(s[9]||'-')+'</b><span>ISO Rev</span><b>'+L(s[3]||'-')+'</b>';
+  h+='</div>';
+  h+='<h4>الجرد (Inventory)</h4>';
+  if(!inv.length)h+='<p class="mut">مش موجود في ملف الجرد.</p>';
+  inv.forEach((r,i)=>{h+=(inv.length>1?'<div class="mut">صف '+(i+1)+'</div>':'')+'<table><tr><th>Location</th><td>'+L(r[3]||'-')+'</td></tr>'+
+   [['SR1',4,5],['SR2',6,7],['SR3 (الوصول)',8,9]].map(x=>'<tr><th>'+x[0]+'</th><td>'+(r[x[1]]?L(r[x[1]]):'<span class="mut">فاضي</span>')+'</td><td>'+dv(r[x[2]],ASOF.inv)+'</td></tr>').join('')+
+   '<tr><th>Bunker date</th><td colspan="2">'+dv(r[12],ASOF.inv)+'</td></tr>'+(r[13]?'<tr><th>SIZE</th><td colspan="2">'+L(r[13])+'</td></tr>':'')+(r[11]?'<tr><th>Note</th><td colspan="2">'+esc(r[11])+'</td></tr>':'')+'</table>'});
+  if(inv.length>1)flags.push('أكتر من صف جرد لنفس السبول');
+  h+='<h4>Spool Dump (الـ Erected)</h4>';
+  if(!e.spl.length)h+='<p class="mut">مش موجود في Spool Dump.</p>';
+  e.spl.forEach(r=>{const er=r[6];let t;
+    if(!er)t='<span class="no">مفيش تاريخ مسجل</span>';else if(/^na$/i.test(er))t='<span class="mut">NA (غير معروف)</span>';else t='<span class="yes">متركّب حسب Spool Dump</span> '+dv(er,ASOF.spl);
+    h+='<table><tr><th>الخامة (Material)</th><td>'+(r[12]?L(r[12]):'<span class="mut">مش مسجلة</span>')+'</td></tr><tr><th>الدهان (Paint System)</th><td>'+(r[13]?L(r[13]):'<span class="mut">مش مسجل</span>')+paintChip(r[13],e.iso)+'</td></tr><tr><th>القطر بالبوصة (Spool diameter)</th><td>'+(r[14]&&+r[14]>0?L(r[14]):'<span class="mut">مش مسجل</span>')+'</td></tr><tr><th>ERECTED</th><td>'+t+'</td></tr><tr><th>TO SITE</th><td>'+dv(r[7],ASOF.spl)+'</td></tr><tr><th>Revision status</th><td>'+L(r[5]||'-')+'</td></tr>'+(r[11]?'<tr><th>Hold</th><td>'+L(r[11])+'</td></tr>':'')+'</table>';
+    if(/cancel/i.test(r[5]))flags.push('السبول ده Cancelled في Spool Dump');
+  });
+  if(e.spl.length&&e.spl.every(r=>/^\d/.test(r[6]||'')===false&&!/^na$/i.test(r[6]||''))&&ws.list.some(w=>w.field&&w.date))flags.push('ERECTED فاضي لكن فيه لحام ميداني متسجل بتاريخ (اختلاف سجلات، مش إثبات)');
+  if(e.spl.some(r=>r[6]&&!/^na$/i.test(r[6]))&&inv.length&&!inv.some(r=>/at site/i.test(r[3])))flags.push('Erected في Spool Dump لكن Location في الجرد مش AT SITE');
+  h+='<h4>اللحامات (Weld Dump)</h4>';
+  if(!e.w.length)h+='<p class="mut">مفيش لحامات للسبول ده في Weld Dump.</p>';
+  else{
+    h+='<div class="kv"><span>إجمالي اللحامات</span><b>'+ws.total+'</b><span>لحامات ميدانية (F)</span><b>'+ws.field+'</b><span>ميداني متلحم</span><b>'+ws.fieldDone+' / '+ws.field+'</b></div>';
+    if(ws.cancelledRows)h+='<p class="mut">صفوف Cancelled مستبعدة: '+ws.cancelledRows+'</p>';
+    if(!ws.list.length)h+='<p class="mut">كل صفوف اللحام Cancelled.</p>';
+    else h+='<table class="w"><tr><th>Weld</th><th>Cat</th><th>Type</th><th>Weld date</th><th>الحالة</th></tr>'+ws.list.map(w=>'<tr'+(w.replaced?' class="rep"':'')+'><td>'+L(w.no)+'</td><td>'+L(w.cat)+'</td><td>'+L(w.typ||'-')+'</td><td>'+dv(w.date,ASOF.wld)+'</td><td>'+(w.replaced?'استُبدل بـ C1/C2':w.date?'<span class="yes">متلحم</span>':'<span class="no">لسه</span>')+'</td></tr>').join('')+'</table>';
+  }
+  if(flags.length)h+='<div class="flags">'+flags.map(f=>'<div>⚑ '+esc(f)+'</div>').join('')+'</div>';
+  return h+'</div>';
+}
+function show(list,note){
+  const r=$('res');
+  if(!list.length){r.innerHTML='<p class="mut">مفيش نتيجة.</p>';return}
+  const cap=list.slice(0,30);
+  r.innerHTML=(note||'')+(list.length>cap.length?'<p class="mut">'+list.length+' نتيجة، معروض أول '+cap.length+'. ضيّق البحث.</p>':'')+cap.map(card).join('');
+}
+function run(){
+  if(!IX){$('res').innerHTML=$('q1').value||$('q2').value?'<p class="mut">لسه بيحمّل البيانات...</p>':'';return}const q1=$('q1').value.trim(),q2=$('q2').value.trim();
+  if(!q1&&!q2){$('res').innerHTML='';return}
+  if(q2){const l=IX.B.get(q2);show(l||[],l?'':'');if(!l)$('res').innerHTML='<p class="mut">الباركود '+L(q2)+' مش موجود.</p>';return}
+  const p=LK.parseQuery(q1);const ik=LK.norm(p.iso).replace(/_/g,'-');
+  if(p.sp){const e=IX.S.get(IX.K(p.iso,p.sp));if(e)return show([e]);
+    const l=IX.ISO.get(ik);$('res').innerHTML='<p class="mut">مفيش '+L(p.iso+' '+p.sp)+'.'+(l?' الـ ISO موجود وفيه سبولات: '+l.map(x=>L(x.sp)).join(' ، '):'')+'</p>';return}
+  let l=IX.ISO.get(ik);
+  if(!l){if(ik.length>=6){l=[];for(const [k,v] of IX.ISO){if(k.includes(ik)){l.push(...v);if(l.length>200)break}}}}
+  if(!l||!l.length){$('res').innerHTML='<p class="mut">'+(DATA.spl.length?'مفيش نتيجة لـ '+L(q1)+'.':'مفيش بيانات. ارفع Spool Dump من تحديث البيانات.')+'</p>';return}
+  l=l.slice().sort((a,b)=>a.sp.localeCompare(b.sp,undefined,{numeric:true}));
+  const isos=uniq(l,e=>e.iso);
+  if(isos.length===1){LASTISO=isos[0];$('res').innerHTML=lineView(isos[0]);return}
+  $('res').innerHTML='<p class="mut">'+isos.length+' خط (ISO)'+(isos.length>40?'، معروض أول 40. ضيّق البحث.':'')+'</p>'+isos.slice(0,40).map(i=>'<button class="item" data-iso="'+esc(i)+'"><div class="l1">'+esc(i)+'</div></button>').join('');
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.iso){const iso=b.dataset.iso;$('q1').value=iso;run();window.scrollTo(0,$('p1').offsetTop-10);return}
+    if(b.dataset.sp){const ent=IX.S.get(IX.K(LASTISO,b.dataset.sp));if(!ent)return;$('res').innerHTML='<div class="crumb"><button data-back="1">← الخط</button></div>'+card(ent);window.scrollTo(0,$('p1').offsetTop-10);return}
+    if(b.dataset.back){run();return}});
+  $('save').onclick=saveTool;
+  $('asofin').value=new Date().toISOString().slice(0,10);
+  $('q1').addEventListener('input',()=>{if($('q1').value)$('q2').value='';run()});
+  $('q2').addEventListener('input',()=>{if($('q2').value)$('q1').value='';run()});
+  ['inv','spl','wld','tp'].forEach(k=>$('f_'+k).addEventListener('change',e=>{const f=e.target.files[0];if(f)upload(k,f);e.target.value=''}));
+  $('reset').onclick=reset;init();
+  window.__lkx={wnBox,lineCard,lineView,spoolBtn,buildExport,card,L,esc,dv,get CI(){return CI},get IX(){return IX},get DATA(){return DATA},ASOF};window.__lk={get IX(){return IX},upload,run,ASOF};
+});
+})();
+
+(function(){
+const $=id=>document.getElementById(id);let X=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=s=>'<bdi dir="ltr">'+esc(s)+'</bdi>';
+const km=m=>(m/1000).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mm=m=>Math.round(m).toLocaleString('en');
+const STN={UC:'تحت الإنشاء (Under construction)',FC:'FC (Finish Construction)',REL:'Release for test',TEST:'Tested (H.TEST)',NA:'مش في شيت TP'};
+let view={t:'home'},T1=null;
+function dv(v){return v?L(v):''}
+function stBadge(c){const s=c.st;let t=STN[s.key];if(s.date&&s.key!=='UC')t+=' · '+s.date;return '<span class="stat s-'+s.key+'">'+(s.date&&s.key!=='UC'?STN[s.key]+' &middot; '+L(s.date):STN[s.key])+'</span>'}
+// ---- dashboard
+function dash(){
+  const A={'1B03':{n:0,len:0,rem:0,unk:0,big:[0,0,0],sm:[0,0,0]},'1D05':{n:0,len:0,rem:0,unk:0,big:[0,0,0],sm:[0,0,0]}};let nodump=0,notp=0,notpLen=0,ok=0;
+  for(const c of X.CI.values()){if(c.nodump){nodump++;continue}if(!c.tp){notp++;notpLen+=c.len;continue}
+    if(c.st.key!=='UC'||!A[c.area])continue;const a=A[c.area];a.n++;a.len+=c.len;a.rem+=c.remLen;a.unk+=c.unkLen;
+    const b=c.len>100?a.big:a.sm;b[0]++;b[1]+=c.len;b[2]+=c.remLen;if(/^ok$/i.test(c.tp[11]))ok++}
+  const T={n:A['1B03'].n+A['1D05'].n,len:A['1B03'].len+A['1D05'].len,rem:A['1B03'].rem+A['1D05'].rem,big:[0,0,0],sm:[0,0,0]};
+  for(const k in A)for(let i=0;i<3;i++){T.big[i]+=A[k].big[i];T.sm[i]+=A[k].sm[i]}
+  const kp=(id,t,a)=>'<button class="kpi'+(id==='all'?' tot':'')+'" data-list="'+id+'"><div class="t">'+t+'</div><div class="v">'+km(a.len)+' km</div><div class="s">'+a.n+' TP</div></button>';
+  const row=(t,x)=>'<tr><th>'+t+'</th><td class="n">'+x[0]+'</td><td class="n">'+km(x[1])+'</td></tr>';
+  let h='<h3>ملخص: لسه في مرحلة الـ construction (تحت الإنشاء)</h3><div class="dash">'+kp('1B03','B03',A['1B03'])+kp('1D05','D05',A['1D05'])+kp('all','الإجمالي B03 + D05',T)+'</div>';
+  h+='<div class="mut" style="font-size:12.5px">الرقم الكبير = الطول الكلي (km) لكل الـ TP اللي لسه تحت الإنشاء (مش FC)، سواء السبولات متركّبة أو لا. تحته عدد الـ TP. اضغط على أي مربع تشوف الـ TP.</div>';
+  h+='<h3>الـ TP دي حسب الحجم (الطول الكلي للـ TP)</h3><table class="dt"><tr><th></th><th>عدد الـ TP</th><th>الطول (km)</th></tr>'+row('أكبر من 100 متر',T.big)+row('100 متر أو أقل',T.sm)+'</table>';
+  h+='<details class="how" style="margin-top:8px"><summary>ملاحظات</summary><ul class="nt"><li>TP تحت الإنشاء يعني لسه مفيش له أي تاريخ من دول في شيت TP Technip: F.C أو TPC أو Release أو H.TEST أو Reinstatement.</li><li>الطول بتاع كل TP هو مجموع أطوال السبولات بتاعته من Spool Dump، من غير السبولات الملغية (Cancelled).</li><li>TP مش في شيت TP Technip: '+notp+' TP، '+km(notpLen)+' km. مش داخلة في الأرقام.</li><li>الأرقام دي حالة إنشاء بس، مش قبول اختبار ولا QC.</li></ul></details>';
+  return h}
+// ---- lists
+function circItem(c){const p=c.len?Math.round(100*(c.len-c.remLen-c.unkLen)/c.len):0;
+  return '<button class="item" data-c="'+esc(c.code)+'"><div class="l1">'+esc(c.code)+'</div><div class="chips" style="margin:6px 0 0">'+stBadgeSm(c)+'</div><div class="l2"><span>'+c.isos.size+' خط</span><span>'+c.n+' سبولة</span><span>الطول '+mm(c.len)+' م</span></div><div class="bar"><i style="width:'+p+'%"></i></div></button>'}
+function stBadgeSm(c){const s=c.st;return '<span class="chip s-'+s.key+'">'+STN[s.key]+(s.date&&s.key!=='UC'?' · '+L(s.date):'')+'</span>'}
+function list(arr,title,max){max=max||60;return '<h3>'+title+'</h3>'+(arr.length>max?'<p class="mut">'+arr.length+' TP، معروض أول '+max+'.</p>':'')+arr.slice(0,max).map(circItem).join('')}
+// ---- search
+function find(q){q=q.trim().toLowerCase();if(!q)return[];const out=[];
+  for(const c of X.CI.values()){const k=c.code.toLowerCase();if(k===q){return[c]}}
+  const dig=/^\d{1,5}$/.test(q)?q.replace(/^0+/,''):null;
+  for(const c of X.CI.values()){const k=c.code.toLowerCase();let ok=false;
+    if(dig){const m=/ptj-(?:[a-z]+-)?0*(\d+)-/.exec(k);ok=m&&m[1]===dig}else ok=k.includes(q);if(ok)out.push(c)}
+  return out}
+// ---- views
+function head(c){
+  const s=c.st,t=c.tp;let h='<div class="card"><div class="hd">'+L(c.code)+'</div><div class="chips">'+stBadgeSm(c)+(s.air?'<span class="chip c-b">Air blowing: '+L(s.air)+'</span>':'')+(c.area?'<span class="chip c-n">'+L(c.area)+'</span>':'')+(c.nodump?'<span class="chip c-n">مفيش سبولات للـ TP ده في Spool Dump</span>':'')+'</div>';
+  if(t){const S=[['F.C',t[2]],['TPC',t[3]],['Release',t[4]],['H.TEST',t[5]],['PTJ Reinst',t[6]],['Reinst',t[7]],['Air blowing',t[8]],['Seal weld (const)',t[9]],['Seal weld (QC)',t[10]]];
+    h+='<div class="stg">'+S.map(x=>'<span class="chip '+(x[1]?'on':'')+'">'+L(x[0]+': '+(x[1]||'—'))+'</span>').join('')+'</div>';
+    h+='<div class="mut" style="font-size:12.5px">الحالة المعروضة محسوبة من التواريخ المسجلة فقط، وبتبين إنشاء فقط، مش قبول اختبار.</div>'}
+  else h+='<p class="mut">الـ TP ده موجود في Spool Dump لكن مش في شيت TP Technip، فمفيش له حالة مرحلة.</p>';
+  h+='<div class="kv" style="margin-top:8px"><span>الخامة (Material)</span><b>'+((t&&t[12])?L(t[12]):'مش مسجلة')+'</b><span>الخطوط (ISO)</span><b>'+c.isos.size+'</b><span>السبولات</span><b>'+c.n+'</b><span>متركّب (Spool Dump)</span><b>'+c.E+'</b><span>NA غير معروف</span><b>'+c.U+'</b><span>مفيش تاريخ erected</span><b>'+c.N+'</b><span>الطول الكلي</span><b>'+mm(c.len)+' م</b><span>المتبقي (مفيش تاريخ erected)</span><b>'+mm(c.remLen)+' م</b></div></div>';return h}
+function lineItem(iso,arr){let e=0,n=0,u=0,len=0,rem=0,at=0;for(const a of arr){len+=a.len;if(a.er==='E')e++;else if(a.er==='U')u++;else{n++;rem+=a.len}if(a.e.inv.some(r=>/at site/i.test(r[3])))at++}
+  const p=arr.length?Math.round(100*e/arr.length):0;
+  return '<button class="item" data-l="'+esc(iso)+'"><div class="l1">'+esc(iso)+'</div><div class="l2"><span>'+arr.length+' سبولة</span><span>متركّب '+e+'</span><span>مفيش تاريخ '+n+'</span>'+(u?'<span>NA '+u+'</span>':'')+'<span>في الموقع '+at+'</span><span>'+mm(len)+' م</span></div><div class="bar"><i style="width:'+p+'%"></i></div></button>'}
+function spoolItem(a){const e=a.e,ws=LK.weldSummary(e);
+  const at=e.inv.length?(e.inv.some(r=>/at site/i.test(r[3]))?['c-g','في الموقع (AT SITE)']:['c-y','الموقع: '+(e.inv[0][3]||'فاضي')]):['c-n','مش في الجرد'];
+  const er=a.er==='E'?['c-g','Erected: متركّب (Spool Dump)']:a.er==='U'?['c-n','Erected: NA غير معروف']:['c-r','Erected: مفيش تاريخ مسجل'];
+  const wh=!e.w.length?['c-n','مفيش لحامات']:!ws.field?['c-n','مفيش لحامات ميدانية']:['c-'+(ws.fieldDone===ws.field?'g':'r'),'لحامات ميدانية: '+ws.fieldDone+'/'+ws.field];
+  const bc=(e.spl[0]&&e.spl[0][2])||(e.inv[0]&&e.inv[0][2])||'';
+  return '<button class="item" data-s="'+esc(e.sp)+'"><div class="l1">'+esc(e.sp)+(bc?' &nbsp; <span class="mut" style="font-weight:400">'+esc(bc)+'</span>':'')+'</div><div class="chips" style="margin:6px 0 0">'+[at,er,wh].map(c=>'<span class="chip '+c[0]+'">'+c[1]+'</span>').join('')+'</div><div class="l2"><span>الطول '+(a.len?a.len+' م':'—')+'</span></div></button>'}
+function crumbs(c,iso){return '<div class="crumb"><button data-go="home">TP</button><span>›</span><button data-go="c">'+esc(c.code.replace(/^.*?(PTJ-.*)$/,'$1'))+'</button>'+(iso?'<span>›</span><button data-go="l">'+esc(iso)+'</button>':'')+'</div>'}
+function render(){
+  if(!X||!X.CI)return;const R=$('cres');let h='';
+  if(view.t==='home'){if(view.q){const r=find(view.q);h=r.length?list(r,'نتيجة البحث ('+r.length+')'):'<p class="mut">مفيش TP بالرقم ده.</p>'}
+    else if(view.list){const arr=[...X.CI.values()].filter(c=>c.tp&&c.st.key==='UC'&&(view.list==='all'?(c.area==='1B03'||c.area==='1D05'):c.area===view.list)).sort((a,b)=>b.len-a.len);h=list(arr,'الـ TP تحت الإنشاء '+(view.list==='all'?'(B03 + D05)':view.list.slice(1))+' مرتبة بالطول',100)}}
+  else{const c=X.CI.get(view.c);
+    if(view.t==='c'){h=crumbs(c)+head(c)+'<h3>الخطوط ('+c.isos.size+')</h3>'+[...c.isos.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([i,a])=>lineItem(i,a)).join('')}
+    else if(view.t==='l'){const a=c.isos.get(view.iso);h=crumbs(c,view.iso)+X.lineCard(view.iso)+'<h3>السبولات</h3>'+a.slice().sort((x,y)=>x.e.sp.localeCompare(y.e.sp,undefined,{numeric:true})).map(spoolItem).join('')}
+    else if(view.t==='s'){const a=c.isos.get(view.iso).find(x=>x.e.sp===view.sp);h=crumbs(c,view.iso)+X.card(a.e)}}
+  R.innerHTML=h;sum()}
+function sum(){const S=$('sumry');if(S&&X&&X.CI)S.innerHTML=(X.DATA.tp&&X.DATA.tp.length)?dash():''}
+function go(v){view=v;render();window.scrollTo(0,$('p2').offsetTop-10)}
+window.circRefresh=()=>{X=window.__lkx;render()};
+window.addEventListener('DOMContentLoaded',()=>{
+  const t=n=>{$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('tab1').classList.toggle('on',n===1);$('tab2').classList.toggle('on',n===2);if(n===2){X=window.__lkx;render()}};
+  $('tab1').onclick=()=>t(1);$('tab2').onclick=()=>t(2);
+  $('q3').addEventListener('input',()=>{view={t:'home',q:$('q3').value.trim()};X=window.__lkx;render()});
+  $('sumry').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.list)return;t(2);view={t:'home',list:b.dataset.list};$('q3').value='';render();window.scrollTo(0,$('p2').offsetTop-10)});
+  $('cres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.list){view={t:'home',list:b.dataset.list};render();return}
+    if(b.dataset.c){go({t:'c',c:b.dataset.c});return}
+    if(b.dataset.l!==undefined){go({t:'l',c:view.c,iso:b.dataset.l});return}
+    if(b.dataset.s!==undefined){go({t:'s',c:view.c,iso:view.iso,sp:b.dataset.s});return}
+    if(b.dataset.go==='home'){$('q3').value='';view={t:'home'};render()}
+    if(b.dataset.go==='c')go({t:'c',c:view.c});
+    if(b.dataset.go==='l')go({t:'l',c:view.c,iso:view.iso})});
+  window.__lkc={get view(){return view},go,render,find:q=>find(q).length};
+});
+})();
+</script><script type="text/plain" id="tpl"><!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spool Management</title>
+<style>
+:root{--ink:#111b21;--navy:#008069;--teal:#00a884;--bg:#efeae2;--card:#fff;--line:#e1e5e8;--mut:#667781;--g:#008069;--gb:#d9fdd3;--r:#c62828;--rb:#fde7e7;--y:#6b5200;--yb:#fff5c4;--b:#008069;--bb:#d9fdd3;--hdr:#008069;--hdrt:#fff;--hdrb:rgba(255,255,255,.18);--panel:#f0f2f5;--tabs:#e1e5e8;--inp:#fff;--ybd:#ecd98a;--tot:#d9fdd3;--tott:#064d3f}
+html.dark{--ink:#e9edef;--navy:#53bdab;--teal:#00a884;--bg:#0b141a;--card:#202c33;--line:#2a3942;--mut:#8696a0;--g:#53bdab;--gb:#005c4b;--r:#f28b82;--rb:#4a2a2a;--y:#f0d98a;--yb:#3b3418;--b:#53bdab;--bb:#005c4b;--hdr:#202c33;--hdrt:#e9edef;--hdrb:rgba(255,255,255,.1);--panel:#2a3942;--tabs:#111b21;--inp:#2a3942;--ybd:#5c5326;--tot:#005c4b;--tott:#e9edef;color-scheme:dark}
+*{box-sizing:border-box}body{font-family:"Segoe UI",Tahoma,system-ui,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+.w1{max-width:820px;margin:auto;padding:10px 10px 30px}
+.top{background:var(--hdr);color:var(--hdrt);border:0;border-radius:14px;padding:14px;margin:4px 0 10px;position:relative}
+.top h2{margin:0;font-size:21px}.sub{opacity:.75;font-size:12.5px;direction:ltr;text-align:right;margin-top:2px}
+.lang{float:left;background:var(--hdrb);color:var(--hdrt);border:0;border-radius:8px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.banner{background:var(--yb);border:1px solid var(--ybd);color:var(--y);padding:8px 10px;border-radius:10px;margin-bottom:10px;font-size:13.5px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px;font-size:14px}.how summary{font-weight:700;color:var(--navy);cursor:pointer;padding:4px 0}.how ol{margin:4px 0 6px;padding-inline-start:20px}.how li{margin:3px 0}
+details.up{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}details.up>summary{font-weight:700;color:var(--navy);cursor:pointer}
+.tabs{display:flex;gap:6px;background:var(--tabs);border-radius:12px;padding:4px;margin-bottom:10px;position:sticky;top:0;z-index:5}
+.tab{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:9px;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer}.tab.on{background:var(--card);color:var(--navy);box-shadow:0 1px 4px #0002}
+input[type=text],input[type=date]{width:100%;padding:11px 12px;font-size:16px;border:1.5px solid var(--line);color:var(--ink);border-radius:10px;margin:4px 0 10px;direction:ltr;text-align:left;background:var(--inp)}
+input:focus{outline:2px solid var(--teal);border-color:var(--teal)}label{font-weight:700;display:block;font-size:14px;color:var(--navy)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0001}
+.hd{font-size:17px;font-weight:700;border-bottom:2px solid var(--teal);padding-bottom:6px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 14px;direction:ltr;justify-content:flex-end}.hd bdi{overflow-wrap:anywhere}
+h4{margin:12px 0 4px;color:var(--teal);font-size:15px}h3{margin:14px 2px 6px;font-size:16px;color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:4px 0}th,td{border:1px solid var(--line);padding:5px 7px;text-align:right;font-size:14px}th{background:var(--panel);width:34%}
+table.w th{width:auto}.rep{color:#999;text-decoration:line-through}
+.fl{margin-top:3px;font-size:.92em}.sw{display:inline-flex;gap:2px;vertical-align:middle}.sw i{width:15px;height:15px;border-radius:3px;border:1px solid rgba(128,128,128,.7);display:inline-block}.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.kv span{color:var(--mut)}
+.mut{color:var(--mut)}.yes{color:var(--g);font-weight:700}.no{color:var(--r)}.bad{color:var(--r);font-weight:700}.ok{color:var(--g)}.warn{color:var(--y);font-weight:700}
+.flag{background:var(--yb);border-radius:4px;padding:0 4px;font-size:12px}.flags{background:var(--yb);border:1px solid var(--ybd);border-radius:8px;padding:6px 8px;margin-top:8px}
+button{font-family:inherit}.btn{padding:9px 14px;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--card);border-radius:9px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.chip{border-radius:14px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.c-g{background:var(--gb);color:var(--g)}.c-r{background:var(--rb);color:var(--r)}.c-n{background:var(--panel);color:var(--mut)}.c-y{background:var(--yb);color:var(--y)}.c-b{background:var(--bb);color:var(--b)}
+.row{margin-bottom:6px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:start}.kpi .t{font-size:12.5px;color:var(--mut);font-weight:700}.kpi .v{font-size:23px;font-weight:800;color:var(--navy);direction:ltr;text-align:start}.kpi .s{font-size:12.5px;color:var(--mut)}
+.kpi.tot{background:var(--tot);border-color:var(--tot)}.kpi.tot .t,.kpi.tot .s,.kpi.tot .v{color:var(--tott)}
+.dt{width:100%}.dt td,.dt th{font-size:13.5px}.dt th{width:auto;background:var(--panel)}.dt td.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.item{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:7px 0;cursor:pointer;display:block;width:100%;text-align:start}.item:active,.item:hover{border-color:var(--teal);background:var(--panel)}
+.item .l1{font-weight:700;direction:ltr;text-align:left;overflow-wrap:anywhere}.item .l2{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mut);font-size:13px;margin-top:4px}
+.bar{height:7px;background:var(--panel);border-radius:4px;overflow:hidden;margin-top:6px;direction:ltr}.bar i{display:block;height:100%;background:var(--teal)}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:13.5px}.crumb button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 11px;cursor:pointer;color:var(--g);font-weight:700}
+.stat{display:inline-block;border-radius:10px;padding:5px 12px;font-weight:800;font-size:15px}
+.s-UC{background:var(--yb);color:var(--y)}.s-FC,.s-REL,.s-TEST{background:var(--gb);color:var(--g)}.s-NA{background:var(--panel);color:var(--mut)}
+.stg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stg .chip{background:var(--panel);color:var(--mut);border:1px solid var(--line)}.stg .chip.on{background:var(--gb);color:var(--g);border-color:transparent}
+.nt{margin:6px 0;padding-inline-start:18px;font-size:13.5px;color:var(--mut)}.nt li{margin:4px 0}
+.wn{background:var(--gb);border-radius:10px;padding:8px 12px;margin:8px 0}.wr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0}.wr b{font-size:20px;direction:ltr;color:var(--g)}.wr.nx b{font-size:24px}.wr.nx{border-top:1px solid var(--line);margin-top:2px;padding-top:6px;font-weight:700}
+.sig{text-align:center;color:var(--mut);font-size:13px;margin:22px 0 6px;direction:ltr;letter-spacing:.3px}
+[dir=ltr] .lang{float:right}[dir=ltr] th,[dir=ltr] td{text-align:left}[dir=ltr] .sub{text-align:left}[dir=ltr] .hd{justify-content:flex-start}[dir=ltr] .dt td.n{text-align:right}
+.theme{float:left;background:var(--hdrb);color:var(--hdrt);border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;margin-inline-start:6px}.lang{margin-inline-start:6px}
+[dir=ltr] .theme{float:right;margin-inline-start:0;margin-inline-end:0;margin-left:6px}
+</style></head><body><div class="w1">
+<div class="top"><button id="theme" type="button" class="theme" aria-label="theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="lang" type="button" class="lang">English</button><h2>Spool Management</h2><div class="sub">للبحث عن الاسبولات الضايعة</div></div>
+<div class="banner" id="banner"></div>
+<details class="how" open><summary>إزاي تستخدمها</summary><ol><li>تبويب "السبول": اكتب الـ ISO ورقم السبول (مثال <bdi dir="ltr">1B03C02-FLO-1B03002353-0001 SP003</bdi>) أو الباركود.</li><li>تبويب "TP": اكتب رقم الـ TP (Test Package)، واضغط على الخط تشوف السبولات، واضغط على السبولة تشوف تفاصيلها.</li><li>للتحديث: افتح "تحديث البيانات" وارفع الملفات (XLSX أو XLSB أو CSV).</li></ol></details>
+<details class="up"><summary>تحديث البيانات (رفع الملفات)</summary>
+<p>ارفع الملف زي ما هو (XLSX أو XLSB أو CSV)، والأداة بتاخد الأعمدة المطلوبة بس. الملفات الكبيرة تقيلة على الموبايل، والأفضل تجهزها على الكمبيوتر.</p>
+<label>تاريخ الملفات (as-of)</label><input type="date" id="asofin">
+<div class="row"><label>الجرد (Inventory)</label><input type="file" id="f_inv" accept=".csv,.xlsb,.xlsx"><div id="up_inv"></div></div>
+<div class="row"><label>Spool Dump</label><input type="file" id="f_spl" accept=".csv,.xlsb,.xlsx"><div id="up_spl"></div></div>
+<div class="row"><label>Weld Dump</label><input type="file" id="f_wld" accept=".csv,.xlsb,.xlsx"><div id="up_wld"></div></div>
+<div class="row"><label>TP Technip (لحالة الـ TP)</label><input type="file" id="f_tp" accept=".csv,.xlsb,.xlsx"><div id="up_tp"></div></div>
+<div id="asof"></div><div class="row" style="margin-top:8px"><button class="btn" id="save" type="button">حفظ الأداة بعد التحديث (Save updated tool)</button><div id="savemsg" class="mut" style="font-size:12.5px"></div></div><button class="btn" id="reset">مسح البيانات المرفوعة</button></details>
+<div id="sumry"></div>
+<div class="tabs"><button class="tab on" id="tab1" type="button">السبول</button><button class="tab" id="tab2" type="button">TP</button></div>
+<div id="msg" class="mut"></div>
+<div id="p1"><div class="box"><label>ابحث برقم الـ ISO + رقم السبول</label><input type="text" id="q1" disabled autocomplete="off" placeholder="ISO SP003">
+<label>أو ابحث بالباركود</label><input type="text" id="q2" disabled autocomplete="off" placeholder="Barcode" style="margin-bottom:2px"></div><div id="res"></div></div>
+<div id="p2" hidden><div class="box"><label>ابحث برقم الـ TP (Test Package)</label><input type="text" id="q3" disabled autocomplete="off" placeholder="2385  /  14-1B03-P-000-11-WHW-PTJ-02385-A" style="margin-bottom:2px"></div><div id="cres"></div></div>
+<div class="sig">designed by ENG AHMED FARES</div>
+</div>
+<script>(function(){var MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg>';var h=document.documentElement,b=function(){return document.getElementById('theme')};function set(d){h.classList.toggle('dark',d);try{localStorage.setItem('lk_theme',d?'dark':'light')}catch(e){}var t=b();if(t)t.innerHTML=d?SUN:MOON}
+var d=false;try{d=localStorage.getItem('lk_theme')==='dark'}catch(e){}if(d)h.classList.add('dark');
+window.addEventListener('DOMContentLoaded',function(){b().innerHTML=h.classList.contains('dark')?SUN:MOON;b().onclick=function(){set(!h.classList.contains('dark'))}})})();<@/script><script>(function(){
+const D=[
+['المتصفح مش بيحفظ البيانات. الملف شغال دلوقتي بس، وهيرجع فاضي لما تقفل الصفحة. استخدم Save updated tool.','The browser is not keeping the data. It works now, but will be empty when you close the page. Use Save updated tool.'],
+['لسه بيحمّل البيانات...','Still loading the data...'],
+['مشكلة في تحميل: ','Problem loading: '],
+['. جرب ترفع الملفات تاني من تحديث البيانات.','. Try uploading the files again from Update data.'],
+['جاري تحميل البيانات... ','Loading data... '],
+['قطر الخط (بوصة)','Line diameter (inch)'],
+['القطر بالبوصة (Spool diameter)','Diameter, inch (Spool diameter)'],
+['مسح البيانات المرفوعة','Clear uploaded data'],
+['لسه ما اترفعش','Not uploaded yet'],
+['مفيش بيانات متخزنة. افتح "تحديث البيانات" وارفع الملفات. ','No data stored. Open "Update data" and upload the files. '],
+['بيانات بتاريخ ','Data dated '],
+['مسح البيانات المرفوعة من المتصفح؟','Clear the uploaded data from this browser?'],
+['مفيش بيانات. ارفع Spool Dump من تحديث البيانات.','No data. Upload a Spool Dump from Update data.'],
+['فضي','Silver'],
+['غامق','Dark'],
+['أصفر','Yellow'],
+['أزرق غامق + أبيض','Dark blue + white'],
+['بنفسجي غامق','Dark violet'],
+['أصفر مغرة (Yellow ochre)','Yellow ochre'],
+['أحمر + أخضر','Red + green'],
+['أزرق فاتح + أصفر','Light blue + yellow'],
+['بني + بنفسجي','Brown + violet'],
+['برتقالي + أزرق','Orange + blue'],
+['أزرق غامق + أسود','Dark blue + black'],
+['أزرق غامق','Dark blue'],
+['أزرق فاتح','Light blue'],
+['أسود + أخضر','Black + green'],
+['برتقالي','Orange'],
+['أبيض','White'],
+['أصفر + أحمر','Yellow + red'],
+['بني فاتح','Light brown'],
+['أصفر خردلي (Mustard)','Mustard'],
+['بنفسجي RAL 4001','Violet RAL 4001'],
+['أزرق فاتح RAL 5012','Light blue RAL 5012'],
+['باند أحمر واحد','One red band'],
+['باندين أحمر','Two red bands'],
+['3 باندات أحمر','Three red bands'],
+['أخضر فاتح RAL 6017 + باند أزرق','Light green RAL 6017 + blue band'],
+['أخضر مصفر RAL 6018','Yellow green RAL 6018'],
+['أصفر زعفران RAL 1017','Saffron yellow RAL 1017'],
+['أحمر كارمين RAL 3002','Carmine red RAL 3002'],
+['رمادي فاتح RAL 7035 (بدون باند)','Light grey RAL 7035 (no band)'],
+['رمادي RAL 7035 + باند ليموني','Grey RAL 7035 + lime band'],
+['رمادي RAL 7035 + باند ذهبي','Grey RAL 7035 + golden band'],
+['رمادي RAL 7035 + باند وردي','Grey RAL 7035 + pink band'],
+['رمادي RAL 7035 + باند سلموني','Grey RAL 7035 + salmon band'],
+['رمادي RAL 7035 + باند برونزي','Grey RAL 7035 + bronze band'],
+['رمادي RAL 7035 + باند قرمزي','Grey RAL 7035 + crimson band'],
+[': مش في جدول الألوان',': not in the colour table'],
+['حفظ الأداة بعد التحديث (Save updated tool)','Save updated tool'],
+['جاري تجهيز الملف...','Preparing the file...'],
+['تم تجهيز الملف ','File ready: '],
+[' فيه البيانات المحدّثة جوّاه. ابعته للموبايل وافتحه.',' It has the updated data inside. Send it to the phone and open it.'],
+['مقدرتش أجهّز الملف: ','Could not prepare the file: '],
+['السبولات (','Spools ('],
+['← الخط','← Line'],
+['، معروض أول 40. ضيّق البحث.',', showing the first 40. Narrow the search.'],
+[' خط (ISO)',' lines (ISO)'],
+['لحام ملغي (Cancelled).','is a Cancelled weld.'],
+['الرقم ','Number '],
+['الخامة (Material)','Material'],
+['الدهان (Paint System)','Paint system'],
+['الطول الكلي','Total length'],
+
+['أعلى رقم لحام (Y) في الـ ISO','Highest weld number (Y) in the ISO'],
+['رقم اللحام: ملف Weld Dump مفيهوش عمود Dia Inch Factor.','Weld number: the Weld Dump file has no Dia Inch Factor column.'],
+['رقم اللحام: مفيش لحامات Y مسجلة للـ ISO ده.','Weld number: no Y welds recorded for this ISO.'],
+
+['اتحدّث: ','Updated: '],
+[' بس. الباقي زي ما هو: ',' only. The rest stays as it was: '],
+['تنبيه: تواريخ الملفات مختلفة. النتيجة بتجمع ملفات من أيام مختلفة.','Note: the file dates are different. The result mixes files from different days.'],
+['مدمج','built-in'],
+['مرفوع','uploaded'],
+
+['أعلى رقم لحام في الـ ISO','Highest weld number in the ISO'],
+['اللحام الجديد (New weld) يبقى','Next number for a new weld'],
+['لحام ملغي (Cancelled) ومحسوب مستخدم.','is a Cancelled weld and still counts as used.'],
+['لحامات الـ SF ليها ترقيم لوحدها، آخر رقم SF','SF welds have their own numbering, last one is SF'],
+['رقم اللحام: مفيش لحامات مسجلة للـ ISO ده.','Weld number: no welds recorded for this ISO.'],
+['الرقم ','Number '],
+
+['TP تحت الإنشاء يعني لسه مفيش له أي تاريخ من دول في شيت TP Technip: F.C أو TPC أو Release أو H.TEST أو Reinstatement.','Under construction TP means it has none of these dates yet in the TP Technip sheet: F.C, TPC, Release, H.TEST or Reinstatement.'],
+['الطول بتاع كل TP هو مجموع أطوال السبولات بتاعته من Spool Dump، من غير السبولات الملغية (Cancelled).','A TP\'s length is the sum of its spool lengths from the Spool Dump, without Cancelled spools.'],
+['TP مش في شيت TP Technip: ','TPs not in the TP Technip sheet: '],
+[' km. مش داخلة في الأرقام.',' km. Not counted in the numbers.'],
+['الأرقام دي حالة إنشاء بس، مش قبول اختبار ولا QC.','These numbers are construction status only, not test acceptance or QC.'],
+
+['الخامة (Material)','Material'],
+['الدهان (Paint System)','Paint system'],
+['مش مسجلة','not recorded'],
+['مش مسجل','not recorded'],
+['للبحث عن الاسبولات الضايعة','For finding missing spools'],
+['تبويب "السبول": اكتب الـ ISO ورقم السبول (مثال ','"Spools" tab: type the ISO and spool number (example '],
+[') أو الباركود.',') or the barcode.'],
+['تبويب "TP": اكتب رقم الـ TP (Test Package)، واضغط على الخط تشوف السبولات، واضغط على السبولة تشوف تفاصيلها.','"TP" tab: type the TP (Test Package) number, tap a line to see its spools, tap a spool to see its details.'],
+['للتحديث: افتح "تحديث البيانات" وارفع الملفات (XLSX أو XLSB أو CSV).','To update: open "Update data" and upload the files (XLSX, XLSB or CSV).'],
+['تحديث البيانات (رفع الملفات)','Update data (upload files)'],
+['ارفع الملف زي ما هو (XLSX أو XLSB أو CSV)، والأداة بتاخد الأعمدة المطلوبة بس. الملفات الكبيرة تقيلة على الموبايل، والأفضل تجهزها على الكمبيوتر.','Upload the file as it is (XLSX, XLSB or CSV). The tool takes only the columns it needs. Large files are heavy on a phone; better to prepare them on a computer.'],
+['ابحث برقم الـ TP (Test Package)','Search by TP (Test Package) number'],
+['TP Technip (لحالة الـ TP)','TP Technip (for TP status)'],
+['الـ TP دي حسب الحجم (الطول الكلي للـ TP)','These TPs by size (total TP length)'],
+['عدد الـ TP','TPs'],
+['الرقم الكبير = الطول الكلي (km) لكل الـ TP اللي لسه تحت الإنشاء (مش FC)، سواء السبولات متركّبة أو لا. تحته عدد الـ TP. اضغط على أي مربع تشوف الـ TP.','Big number = total length (km) of all TPs still under construction (not FC), whether their spools are erected or not. Below it: number of TPs. Tap a box to see the TPs.'],
+['ملاحظات','Notes'],
+['الـ TP "تحت الإنشاء" = مفيش له تاريخ F.C ولا TPC ولا Release ولا H.TEST ولا Reinstatement في شيت TP Technip. منها ','"Under construction" TP = no F.C, TPC, Release, H.TEST or Reinstatement date in the TP Technip sheet. Of these, '],
+[' TP، ',' TPs, '],
+[' TP، معروض أول ',' TPs, showing the first '],
+['الـ TP تحت الإنشاء ','TPs under construction '],
+['مفيش TP بالرقم ده.','No TP with this number.'],
+['مفيش سبولات للـ TP ده في Spool Dump','No spools for this TP in the Spool Dump'],
+['الـ TP ده موجود في Spool Dump لكن مش في شيت TP Technip، فمفيش له حالة مرحلة.','This TP is in the Spool Dump but not in the TP Technip sheet, so it has no stage status.'],
+['نوع الملف مش مدعوم. ارفع CSV أو XLSX أو XLSB. ملفات XLS القديمة احفظها الأول بصيغة XLSX.','File type not supported. Upload CSV, XLSX or XLSB. Save old XLS files as XLSX first.'],
+['ملفات XLS القديمة مش مدعومة. احفظ الملف في Excel بصيغة XLSX أو XLSB أو CSV.','Old XLS files are not supported. Save the file in Excel as XLSX, XLSB or CSV.'],
+['الملف مش XLSX/XLSB سليم أو تالف.','The file is not a valid XLSX/XLSB, or it is damaged.'],
+['الملف كبير جدا لقراءته هنا (ZIP64). احفظه بدون الأعمدة الزيادة أو بصيغة CSV.','The file is too large to read here (ZIP64). Save it without the extra columns, or as CSV.'],
+['الملف ناقص أجزاء داخلية، مش XLSX/XLSB سليم.','The file is missing internal parts; it is not a valid XLSX/XLSB.'],
+['(شيت ','(sheet'],
+
+[' دايرة',' circuits'],
+['ملف TP Technip: افتح شيت TRACKING في Excel واعمل Save As ثم CSV UTF-8 (لازم صف العناوين فيه TEST PACK NO وF.C وH.TEST وRELEASE وAIR BLOWING). التواريخ بتتعرض زي ما هي في الملف.','TP Technip file: open the TRACKING sheet in Excel and do Save As, then CSV UTF-8 (the header row must have TEST PACK NO, F.C, H.TEST, RELEASE and AIR BLOWING). Dates are shown as they are in the file.'],
+['أداة البحث عن السبول والدواير','Spool and Circuit Lookup Tool'],
+['تبويب "السبول": اكتب رقم الـ ISO ورقم السبول في الخانة الأولى (مثال ','"Spools" tab: type the ISO number and spool number in the first box (example '],
+['تبويب "الدواير": اكتب رقم الدايرة (الكود الكامل أو الرقم المختصر زي 2385). هتشوف حالتها، وبعدين خطوطها، واضغط على الخط تشوف سبولاته، واضغط على السبولة تشوف كارتها.','"Circuits" tab: type the circuit number (full code or short number like 2385). You will see its status, then its lines. Tap a line to see its spools, tap a spool to see its card.'],
+['الملخصات فوق بتوضح كام كيلو لسه في مرحلة الـ construction في B03 وD05.','The summaries show how many km are still in the construction stage in B03 and D05.'],
+['للتحديث اليومي: افتح "تحديث البيانات" تحت وارفع الملفات (CSV).','For the daily update: open "Update data" below and upload the files (CSV).'],
+['تحديث البيانات اليومي (رفع الملفات)','Daily data update (upload files)'],
+['TP Technip (شيت TRACKING، للدواير)','TP Technip (TRACKING sheet, for circuits)'],
+['إزاي تستخدمها','How to use it'],
+['السبول','Spools'],
+['الدواير','TPs'],
+['ابحث برقم الدايرة','Search by circuit number'],
+['ملخص: لسه في مرحلة الـ construction (تحت الإنشاء)','Summary: still in the construction stage (under construction)'],
+['الإجمالي B03 + D05','Total B03 + D05'],
+[' دايرة · الطول الكلي',' circuits · total length'],
+['الرقم الكبير = الطول الكلي (km) لكل الدواير اللي لسه تحت الإنشاء (مش FC)، سواء السبولات متركّبة أو لا. تحته عدد الدواير. اضغط على أي مربع تشوف الدواير.','Big number = total length (km) of all circuits still under construction (not FC), whether their spools are erected or not. Below it: number of circuits. Tap a box to see the circuits.'],
+['الدواير دي حسب الحجم (الطول الكلي للدايرة)','These circuits by size (total circuit length)'],
+['عدد الدواير','Circuits'],
+['الطول (km)','Length (km)'],
+['المتبقي km','Remaining km'],
+['أكبر من 100 متر','Larger than 100 m'],
+['100 متر أو أقل','100 m or less'],
+['الدايرة "تحت الإنشاء" = مفيش لها تاريخ F.C ولا TPC ولا Release ولا H.TEST ولا Reinstatement في شيت TP Technip. منها ','"Under construction" circuit = no F.C, TPC, Release, H.TEST or Reinstatement date in the TP Technip sheet. Of these, '],
+[' دايرة، ',' circuits, '],
+[') مش داخلة في الأرقام دي. الأطوال من Spool Length في Spool Dump، بدون السبولات الـ Cancelled.',') are not in these numbers. Lengths come from Spool Length in the Spool Dump, without Cancelled spools.'],
+['نتيجة البحث (','Search results ('],
+['مفيش دايرة بالرقم ده.','No circuit with this number.'],
+['الدواير تحت الإنشاء ','Circuits under construction '],
+['مرتبة بالطول','sorted by length'],
+['دايرة، معروض أول ',' circuits, showing the first '],
+[' خط',' lines'],
+[' سبولة',' spools'],
+['الطول ',' Length '],
+['متبقي ','Remaining '],
+['تحت الإنشاء (Under construction)','Under construction'],
+['مش في شيت TP','Not in TP sheet'],
+['مفيش سبولات للدايرة دي في Spool Dump','No spools for this circuit in the Spool Dump'],
+['الحالة المعروضة محسوبة من التواريخ المسجلة فقط، وبتبين إنشاء فقط، مش قبول اختبار.','The status shown is computed only from recorded dates and shows construction only, not test acceptance.'],
+['الدايرة دي موجودة في Spool Dump لكن مش في شيت TP Technip، فمفيش حالة مرحلة ليها.','This circuit is in the Spool Dump but not in the TP Technip sheet, so it has no stage status.'],
+['الخطوط (ISO)','Lines (ISO)'],
+['السبولات','Spools'],
+['متركّب (Spool Dump)','Erected (Spool Dump)'],
+['NA غير معروف','NA unknown'],
+['مفيش تاريخ erected','No erected date'],
+['الطول الكلي','Total length'],
+['المتبقي (مفيش تاريخ erected)','Remaining (no erected date)'],
+[' م',' m'],
+['الخطوط (','Lines ('],
+['سبولات الخط','Line spools'],
+['متركّب ','Erected '],
+['مفيش تاريخ ','No date '],
+['في الموقع ','At site '],
+['مفيش لحامات','No welds'],
+['الدواير','TPs'],
+
+['ملفات XLSB/XLSX مش بتتقري جوه المتصفح؛ على الكمبيوتر افتح الملف في Excel واعمل Save As ثم CSV UTF-8. كل ملف بيستبدل نوعه بس، والبيانات بتتحفظ في المتصفح ده بس.','XLSB/XLSX files cannot be read inside the browser. On a computer, open the file in Excel and do Save As, then CSV UTF-8. Each file replaces only its own type, and the data is saved in this browser only.'],
+['هتشوف: مكان السبول، SR1/SR2/SR3 وتواريخهم، هل متركّب حسب Spool Dump، وهل لحاماته اتلحمت حسب Weld Dump.','You will see: the spool location, SR1/SR2/SR3 and their dates, whether it is erected per the Spool Dump, and whether its welds are welded per the Weld Dump.'],
+['للتحديث اليومي: افتح "تحديث البيانات" تحت وارفع الملفات (CSV).','For the daily update: open "Update data" below and upload the files (CSV).'],
+['اكتب رقم الـ ISO ورقم السبول في الخانة الأولى (مثال ','Type the ISO number and spool number in the first box (example '],
+['، أو اكتب الباركود في الخانة التانية.',', or type the barcode in the second box.'],
+['لو كتبت الـ ISO بس هتظهر كل سبولاته.','If you type only the ISO, all its spools are listed.'],
+['تحديث البيانات اليومي (رفع الملفات التلاتة)','Daily data update (upload the three files)'],
+['رجوع للبيانات المدمجة','Back to the built-in data'],
+['تاريخ الملفات (as-of)','Files date (as-of)'],
+['أداة البحث عن السبول','Spool Lookup Tool'],
+['الملفات لازم تكون ','Files must be '],
+['ابحث برقم الـ ISO + رقم السبول','Search by ISO number + spool number'],
+['أو ابحث بالباركود','Or search by barcode'],
+['إزاي تستخدمها:','How to use it:'],
+['الملف لازم يكون CSV. ملفات XLSB/XLSX مش بتتقري جوه المتصفح. من Excel على الكمبيوتر: Save As ثم CSV UTF-8، وارفع الناتج.','The file must be CSV. XLSB/XLSX files cannot be read inside the browser. In Excel on a computer: Save As, then CSV UTF-8, and upload the result.'],
+['مش حالة حية. الحالة هنا حالة إنشائية فقط (construction status)، مش QC ولا قبول اختبار.','not live status. Status here is construction status only, not QC and not test acceptance.'],
+['تنبيه: تواريخ الملفات التلاتة مختلفة. النتيجة بتجمع ملفات من أيام مختلفة.','Warning: the three files have different dates. Results combine files from different days.'],
+['مش لاقي صف العناوين في أول 60 صف. تأكد إن الملف CSV وإنه الملف الصح.','Header row not found in the first 60 rows. Make sure it is a CSV and the right file.'],
+['فاضي لكن فيه لحام ميداني متسجل بتاريخ (اختلاف سجلات، مش إثبات)','is blank but a field weld has a date (record mismatch, not proof)'],
+['ERECTED ','ERECTED '],
+['في Spool Dump لكن Location في الجرد مش AT SITE','in Spool Dump but Location in the inventory is not AT SITE'],
+['الملف ده مش النوع المختار أو العناوين اتغيرت.','This file is not the selected type, or the headers changed.'],
+['مفيش لحامات للسبول ده في Weld Dump.','No welds for this spool in the Weld Dump.'],
+['نفس التاريخ مرفوع قبل كده. استبدال؟','The same date was uploaded before. Replace?'],
+['السبول ده Cancelled في Spool Dump','This spool is Cancelled in the Spool Dump'],
+['اختار تاريخ الملف الأول (as-of).','Pick the files date (as-of) first.'],
+['الـ ISO موجود وفيه سبولات: ','The ISO exists and has spools: '],
+['أكتر من صف جرد لنفس السبول','More than one inventory row for the same spool'],
+['أعمدة اختيارية مش موجودة: ','Optional columns not found: '],
+['كل صفوف اللحام Cancelled.','All weld rows are Cancelled.'],
+['صفوف Cancelled مستبعدة: ','Cancelled rows excluded: '],
+['مفيش لحامات في Weld Dump','No welds in Weld Dump'],
+['مش موجود في Spool Dump.','Not found in the Spool Dump.'],
+['مش موجود في ملف الجرد.','Not found in the inventory file.'],
+['تاريخ بعد تاريخ اللقطة','Date after snapshot date'],
+['جاري تحميل البيانات...','Loading data...'],
+['متركّب حسب Spool Dump','Erected per Spool Dump'],
+['اللحامات (Weld Dump)','Welds (Weld Dump)'],
+['فشل تحميل البيانات: ','Failed to load data: '],
+['لقطة بيانات بتاريخ ','Data snapshot dated '],
+['في الموقع (AT SITE)','At site (AT SITE)'],
+['متركّب (Spool Dump)','Erected (Spool Dump)'],
+['مفيش لحامات ميدانية','No field welds'],
+['لحامات ميدانية (F)','Field welds (F)'],
+['الملف مفيهوش صفوف.','The file has no rows.'],
+['ناقص عمود مطلوب: ','Required column missing: '],
+['نتيجة، معروض أول ',' results, showing the first '],
+['تاريخ 1900 (شاذ)','Year 1900 date (abnormal)'],
+['وفيه ملفات أحدث)',' and some files are newer)'],
+['مش في Spool Dump','Not in Spool Dump'],
+['استُبدل بـ C1/C2','Replaced by C1/C2'],
+['لحامات ميدانية: ','Field welds: '],
+['جاري القراءة...','Reading...'],
+['مفيش تاريخ مسجل','No date recorded'],
+['مرفوض: التاريخ ','Rejected: date '],
+['أقدم من الحالي ',' is older than the current '],
+['إجمالي اللحامات','Total welds'],
+['تاريخ مش مقروء','Unreadable date'],
+['مفيش نتيجة لـ ','No result for '],
+['ميداني متلحم','Field welded'],
+['الجرد (Inventory)','Inventory'],
+['(الـ Erected)','(Erected)'],
+['مش في الجرد','Not in inventory'],
+['مفيش نتيجة.','No result.'],
+['ضيّق البحث.','Narrow your search.'],
+['غير معروف','unknown'],
+['مش موجود.','not found.'],
+['الباركود','Barcode'],
+['الموقع: ','Location: '],
+['غير مسجل','Not recorded'],
+['مرفوع: ','Uploaded: '],
+['الوصول','arrival'],
+['متلحمة',' welded'],
+['الحالة','Status'],
+['فقط: ','only: '],
+['سبول.',' spools.'],
+['متلحم','Welded'],
+['الطول','Length'],
+['خطأ: ','Error: '],
+['فاضي','blank'],
+['مدمج','built-in'],
+['تم: ','Done: '],
+['لسه','Not yet'],
+['ث.',' s.'],
+['صف','rows'],
+['السبول','spool'],
+['تحديث البيانات','Update data'],
+['حالة حية','live status'],
+['، ',', '],
+['مفيش ','No ']
+].sort((a,b)=>b[0].length-a[0].length);
+let EN=false,busy=false;const orig=new WeakMap();
+function tx(s){for(const [a,b] of D)if(s.includes(a))s=s.split(a).join(b);return s}
+function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=w.nextNode())L.push(n);
+  busy=true;for(const n of L){if(!/[\u0600-\u06FF]/.test(n.nodeValue)&&!orig.has(n))continue;
+    let o=orig.get(n);if(o===undefined||(!EN&&n.nodeValue!==o&&/[\u0600-\u06FF]/.test(n.nodeValue))){o=n.nodeValue;orig.set(n,o)}
+    if(EN&&/[\u0600-\u06FF]/.test(o)){const t=tx(o);if(n.nodeValue!==t)n.nodeValue=t}else if(!EN&&n.nodeValue!==o)n.nodeValue=o}
+  busy=false}
+function apply(){document.documentElement.dir=EN?'ltr':'rtl';document.documentElement.lang=EN?'en':'ar';document.title='Spool Management';
+  const b=document.getElementById('lang');if(b)b.textContent=EN?'عربي':'English';walk(document.body)}
+window.T=s=>EN?tx(s):s;
+window.addEventListener('DOMContentLoaded',()=>{
+  try{EN=localStorage.getItem('lk_lang')==='en'}catch(e){}
+  const b=document.getElementById('lang');b.onclick=()=>{EN=!EN;try{localStorage.setItem('lk_lang',EN?'en':'ar')}catch(e){}apply()};
+  new MutationObserver(()=>{if(!busy&&EN)walk(document.body)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  apply()});
+})();
+<@/script><script>// Shared core: streaming CSV reader + readers for the 3 dumps + lookup index. Runs in the browser and in node.
+const LK={};
+LK.norm=s=>String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ');
+// Parse one CSV record from text s starting at pos; returns [fields-as-array(sparse for unwanted), nextPos] or null if incomplete.
+LK.CsvStream=class{
+  constructor(onRecord){this.buf='';this.onRecord=onRecord;this.want=null;this.n=0}
+  feed(str,final){
+    this.buf+=str;let b=this.buf,i=0,L=b.length;
+    while(i<L){
+      const r=this.rec(b,i,L,final);if(!r)break;
+      i=r[1];this.onRecord(r[0]);this.n++
+    }
+    this.buf=b.slice(i);
+  }
+  rec(b,i,L,final){
+    const want=this.want,out=[];let col=0;
+    for(;;){
+      if(i>=L){if(!final)return null;out.push('');return [out,i]}
+      const c=b.charCodeAt(i);let val;
+      if(c===34){ // quoted
+        let j=i+1,parts='';
+        for(;;){
+          const q=b.indexOf('"',j);
+          if(q<0){if(!final)return null;parts+=b.slice(j);j=L;break}
+          if(q+1<L&&b.charCodeAt(q+1)===34){parts+=b.slice(j,q+1);j=q+2;continue}
+          if(q+1>=L&&!final)return null;
+          parts+=b.slice(j,q);j=q+1;break
+        }
+        val=parts;i=j;
+        if(i<L&&b.charCodeAt(i)===13)i++;
+        if(i>=L&&!final)return null;
+      }else{
+        let a=b.indexOf(',',i),n=b.indexOf('\n',i);
+        let e;
+        if(n<0&&!final)return null;
+        if(n<0)n=L;
+        e=(a>=0&&a<n)?a:n;
+        if(!want||want[col])val=b.slice(i,e);else val=undefined;
+        if(val!==undefined&&e===n&&val.charCodeAt(val.length-1)===13)val=val.slice(0,-1);
+        i=e
+      }
+      if(want&&!want[col]&&val!==undefined)val=undefined;
+      out[col]=val===undefined?'':val;col++;
+      if(i>=L){if(!final)return null;return [out,i]}
+      const d=b.charCodeAt(i);
+      if(d===44){i++;continue}
+      if(d===10){i++;return [out,i]}
+      if(d===13){i++;if(b.charCodeAt(i)===10)i++;return [out,i]}
+      i++ // stray char after quote
+    }
+  }
+};
+LK.readText=async function(src,onChunk){ // src: File/Blob (browser) or async iterable of Buffers/strings
+  const dec=new TextDecoder('utf-8');
+  if(src.stream){const rd=src.stream().getReader();for(;;){const {done,value}=await rd.read();if(done)break;await onChunk(dec.decode(value,{stream:true}),false)}await onChunk(dec.decode(),true)}
+  else{for await(const ch of src)await onChunk(typeof ch==='string'?ch:dec.decode(ch,{stream:true}),false);await onChunk('',true)}
+};
+// Generic reader: finds the header row (first 60 rows) containing all `must` names; then keeps only wanted columns.
+LK.readTable=async function(src,spec,progress){
+  const must=spec.must.map(LK.norm);const kind=LK.kind?LK.kind(src):'csv';
+  if(kind==='xls')throw new Error('XLS');
+  const mk=()=>{let rows=[],hdr=null,idx=null,rowsSeen=0,pre=0,cs=null;
+    const onRow=r=>{
+      if(!hdr){pre++;const names=r.map(x=>LK.norm(x).replace(/^[a-z]{1,2}\|/,''));
+        if(must.every(m=>names.includes(m))){hdr=r.map(x=>String(x).trim());idx=spec.pick(hdr);if(cs){const w=[];for(const k in idx){const v=idx[k];if(v>=0)w[v]=true}cs.want=w}return}
+        if(pre>60)throw new Error('NOHDR');return}
+      rowsSeen++;spec.row(r,idx,rows)};
+    return {onRow,found:()=>!!hdr,setCs:c=>{cs=c},finish:(sheet)=>{if(!hdr)throw new Error('NOHDR');const miss=spec.required.filter(k=>idx[k]<0);if(miss.length)throw new Error('MISSING:'+miss.join(','));
+      return {rows:spec.done?spec.done(rows):rows,seen:rowsSeen,hdr,idx,sheet,optional_missing:Object.keys(idx).filter(k=>idx[k]<0&&!spec.required.includes(k))}}}};
+  if(kind==='xlsx'||kind==='xlsb')return LK.readXl(src,kind,mk,spec.sheetHint,progress);
+  const h=mk();const cs=new LK.CsvStream(h.onRow);h.setCs(cs);let cnt=0;
+  await LK.readText(src,async(t,f)=>{cs.feed(t,f);if(progress&&(++cnt%20===0))await progress(0)});
+  return h.finish('');
+};
+const find=(hdr,re,nth)=>{let n=0;for(let i=0;i<hdr.length;i++)if(re.test(LK.norm(hdr[i]))){if(!nth||n===nth-1)return i;n++}return -1};
+LK.SPEC={
+ inv:{must:['ISOMETRIC NO.','Spool No.'],required:['iso','sp','loc'],
+  pick:h=>({iso:find(h,/^isometric no\.?$/),sp:find(h,/^spool no\.?$/),bc:find(h,/^barcode$/),loc:find(h,/^location$/),area:find(h,/^area$/),
+    sr1n:find(h,/^sr1 number$/),sr1d:find(h,/\(sr1\)/),sr2n:find(h,/^sr2 number$/),sr2d:find(h,/\(sr2\)/),sr3n:find(h,/^sr3 number$/),sr3d:find(h,/\(sr3\)/),bunk:find(h,/bunker area date/),note:find(h,/^note$/),size:find(h,/^size$/)}),
+  row:(r,x,o)=>{const iso=(r[x.iso]||'').trim();if(!iso)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';o.push([iso,g('sp'),g('bc'),g('loc'),g('sr1n'),g('sr1d'),g('sr2n'),g('sr2d'),g('sr3n'),g('sr3d'),g('area'),g('note'),g('bunk'),g('size')])}},
+ spl:{must:['ISO Number','Spool No.','Barcode Number'],required:['iso','sp','bc','er'],
+  pick:h=>({iso:find(h,/^iso number$/),sp:find(h,/^spool no\.?$/),bc:find(h,/^barcode number$/),rev:find(h,/^iso rev no\.?$/),tp:find(h,/^testpack no\.?$/),rs:find(h,/^revision status$/),er:find(h,/^erected$/),ts:find(h,/^to site$/),len:find(h,/^spool length$/),pds:find(h,/^pds area$/),ln:find(h,/^line no$/),hold:find(h,/^hold status$/),mat:find(h,/^matrl type$/),paint:find(h,/^paint system$/),dia:find(h,/^spool diameter$/)}),
+  row:(r,x,o)=>{const iso=(r[x.iso]||'').trim();if(!iso)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';o.push([iso,g('sp'),g('bc'),g('rev'),g('tp'),g('rs'),g('er'),g('ts'),g('len'),g('pds'),g('ln'),g('hold'),g('mat'),g('paint'),g('dia')])}},
+ tp:{must:['TEST PACK NO'],sheetHint:/tracking/i,required:['tp','fc','ht'],
+  pick:h=>{const g=h.map(x=>String(x).replace(/^[A-Za-z]{1,2}\|/,''));return {tp:find(g,/^test pack no\.?$/),type:find(g,/^test type$/),fc:find(g,/^f\.c$/),tpc:find(g,/^tpc$/),rel:find(g,/^release$/,2),ht:find(g,/^h\.test$/),ptj:find(g,/^ptj reinest$|^ptj reinst$/),rein:find(g,/^reinst$/),air:find(g,/^air blowing$/),swc:find(g,/^seal weld const/),swq:find(g,/^seal weld qc/),st:find(g,/^status1$/),mat:find(g,/^mat$/)}},
+  row:(r,x,o)=>{const t=(r[x.tp]||'').trim();if(!t)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';o.push([t,g('type'),g('fc'),g('tpc'),g('rel'),g('ht'),g('ptj'),g('rein'),g('air'),g('swc'),g('swq'),g('st'),g('mat')])}},
+ wld:{must:['ISO Number','Spool No.','Weld No.','Weld Cat'],required:['iso','sp','no','cat','date'],
+  pick:h=>({iso:find(h,/^iso number$/),sp:find(h,/^spool no\.?$/),no:find(h,/^weld no\.?$/),cat:find(h,/^weld cat$/),typ:find(h,/^weld type$/),date:find(h,/^weld date$/),rs:find(h,/^revision status$/),fac:find(h,/^dia inch factor$/)}),
+  row:(r,x,o)=>{const iso=(r[x.iso]||'').trim();if(!iso)return;const g=k=>x[k]>=0?String(r[x[k]]||'').trim():'';
+    const key=iso+'|'+g('sp')+'|'+g('no').toUpperCase()+'|'+g('cat')+'|'+g('rs');let m=o.wm;if(!m)m=o.wm=new Map();
+    const e=m.get(key);if(e){if(g('date')&&(!e[5]||g('date')>e[5]))e[5]=g('date');if(/^y$/i.test(g('fac')))e[7]='Y';return}
+    m.set(key,[iso,g('sp'),g('no'),g('cat'),g('typ'),g('date'),g('rs'),/^y$/i.test(g('fac'))?'Y':g('fac').toUpperCase()])},
+  done:o=>[...(o.wm?o.wm.values():[])]}
+};
+// Excel serial or ISO text -> yyyy-mm-dd; anything else is returned unchanged
+LK.fd=v=>{v=String(v==null?'':v).trim();if(/^\d{5}$/.test(v)&&+v>=20000&&+v<=70000)return new Date(Date.UTC(1899,11,30)+(+v)*864e5).toISOString().slice(0,10);return v};
+LK.dateFlag=(v,asof)=>{v=String(v||'').trim();if(!v)return '';const f=LK.fd(v);if(!/^\d{4}-\d\d-\d\d$/.test(f)){if(/^\d{5}$/.test(v))return '';return /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v)?'':'unread'}
+  if(f<'1901-01-01')return 'y1900';if(asof&&f>asof)return 'future';return ''};
+// Build the lookup index from three datasets (arrays of rows)
+LK.build=function(INV,SPL,WLD){
+  const K=(i,s)=>LK.norm(i).replace(/_/g,'-')+'|'+LK.norm(s);
+  const S=new Map(),B=new Map(),ISO=new Map();
+  const ent=(iso,sp)=>{const k=K(iso,sp);let e=S.get(k);if(!e){e={iso,sp,inv:[],spl:[],w:[]};S.set(k,e);const ik=LK.norm(iso).replace(/_/g,'-');let a=ISO.get(ik);if(!a)ISO.set(ik,a=[]);a.push(e)}return e};
+  const bc=(b,e)=>{b=String(b||'').trim();if(!b)return;let a=B.get(b);if(!a)B.set(b,a=[]);if(!a.includes(e))a.push(e)};
+  for(const r of INV){const e=ent(r[0],r[1]);e.inv.push(r);bc(r[2],e)}
+  for(const r of SPL){const e=ent(r[0],r[1]);e.spl.push(r);bc(r[2],e)}
+  for(const r of WLD){const e=ent(r[0],r[1]);e.w.push(r)}
+  return {S,B,ISO,K};
+};
+// Weld summary for an entity: active (non-cancelled) unique welds; field = cat set exactly {F}; C1/C2 replaces original
+LK.weldSummary=function(e){
+  const g=new Map();
+  for(const r of e.w){if(/cancel/i.test(r[6]))continue;const k=r[2].toUpperCase();let o=g.get(k);if(!o){o={no:r[2],cats:new Set(),typ:r[4],date:''};g.set(k,o)}o.cats.add(r[3]);if(r[5]&&(!o.date||r[5]>o.date))o.date=r[5];if(!o.typ)o.typ=r[4]}
+  const repl=new Set();for(const k of g.keys()){const m=/^(\d+)C[12]$/.exec(k);if(m&&g.has(m[1]))repl.add(m[1])}
+  const list=[...g.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,o])=>({no:o.no,cat:[...o.cats].sort().join('/'),typ:o.typ,date:o.date,field:o.cats.size===1&&o.cats.has('F'),replaced:repl.has(k)}));
+  const fld=list.filter(w=>w.field&&!w.replaced);
+  return {list,total:list.filter(w=>!w.replaced).length,field:fld.length,fieldDone:fld.filter(w=>w.date).length,cancelledRows:e.w.filter(r=>/cancel/i.test(r[6])).length};
+};
+
+// Next weld number for an ISO. Series = plain numbers (and C1/C2 variants count as their base number), shop and field share it; cancelled numbers stay used. SF### is a separate series, reported apart.
+LK.weldNext=function(ISO,iso){
+  const l=ISO.get(LK.norm(iso).replace(/_/g,'-'));if(!l||!l.length)return null;
+  let mx=0,mxLive=0,n=0,w=3,hasF=false;
+  for(const e of l)for(const r of e.w){if(r[7])hasF=true;if(r[7]!=='Y')continue;const no=String(r[2]||'').trim().toUpperCase();const m=/^(\d+)(?:C\d)?$/.exec(no);
+    if(m){const v=+m[1];n++;if(v>mx)mx=v;if(!/cancel/i.test(r[6])&&v>mxLive)mxLive=v;if(m[1].length>w)w=m[1].length}}
+  if(!hasF&&l.some(e=>e.w.length))return {nofac:true};
+  if(!n)return {none:true};
+  return {max:mx,maxLive:mxLive,next:mx+1,w,pad:v=>String(v).padStart(w,'0')}
+};
+LK.parseQuery=function(q){ // "ISO SPnnn" / "ISO_SPnnn" / "ISO-SPnnn" / just ISO
+  q=String(q||'').trim();if(!q)return null;
+  let m=/^(.*?)[\s_|,\-]+(SP\d+)$/i.exec(q);
+  if(m&&/\d/.test(m[1]))return {iso:m[1].trim(),sp:m[2].toUpperCase()};
+  m=/^(.*?)\s+(\d{1,3})$/.exec(q);if(m&&/-/.test(m[1]))return {iso:m[1].trim(),sp:'SP'+m[2].padStart(3,'0')};
+  return {iso:q,sp:''}
+};
+// TP stage: Fares's rule (25 Nov): latest recorded stage wins. No inference beyond dated fields.
+LK.stage=function(t){ // t = tp row [tp,type,fc,tpc,rel,ht,ptj,rein,air,swc,swq,st]
+  if(!t)return {key:'NA',date:''};
+  const air=t[8];let k,d;
+  if(t[5]||t[6]||t[7]){k='TEST';d=t[5]||t[6]||t[7]}else if(t[4]){k='REL';d=t[4]}else if(t[2]||t[3]){k='FC';d=t[2]||t[3]}else{k='UC';d=''}
+  return {key:k,date:d,air:air}};
+LK.circArea=c=>{const m=/-(1[A-Z]\d\d)-/.exec(c);return m?m[1]:''};
+LK.buildCircuits=function(IX,TP){
+  const C=new Map(),T=new Map();for(const t of TP)T.set(t[0],t);
+  for(const e of IX.S.values()){
+    const act=e.spl.filter(r=>!/cancel/i.test(r[5]));if(!act.length)continue;
+    const len=parseFloat(String(act[0][8]).replace(',','.'))||0;
+    const er=act.some(r=>r[6]&&!/^na$/i.test(r[6]))?'E':act.some(r=>/^na$/i.test(r[6]||''))?'U':'N';
+    const tps=new Set();act.forEach(r=>String(r[4]||'').split(',').forEach(t=>{t=t.trim();if(t)tps.add(t)}));
+    for(const t of tps){let c=C.get(t);if(!c){const tr=T.get(t);c={code:t,area:LK.circArea(t),tp:tr||null,st:LK.stage(tr),isos:new Map(),n:0,len:0,remLen:0,unkLen:0,E:0,U:0,N:0};C.set(t,c)}
+      let a=c.isos.get(e.iso);if(!a)c.isos.set(e.iso,a=[]);a.push({e,len,er});
+      c.n++;c.len+=len;c[er]++;if(er==='N')c.remLen+=len;else if(er==='U')c.unkLen+=len}
+  }
+  for(const t of TP)if(!C.has(t[0]))C.set(t[0],{code:t[0],area:LK.circArea(t[0]),tp:t,st:LK.stage(t),isos:new Map(),n:0,len:0,remLen:0,unkLen:0,E:0,U:0,N:0,nodump:true});
+  return C};
+if(typeof window!=='undefined')window.LK=LK;
+if(typeof module!=='undefined')module.exports=LK;
+
+// XLSX / XLSB streaming readers (no libraries). Uses Blob.slice + DecompressionStream('deflate-raw').
+(function(){
+const LK=typeof module!=='undefined'?require('./core.js'):window.LK;
+const u32=(b,o)=>(b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0,u16=(b,o)=>b[o]|(b[o+1]<<8);
+const td=new TextDecoder('utf-8');
+const sliceBuf=async(f,a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer());
+LK.kind=f=>{const n=String(f.name||'').toLowerCase();if(/\.xlsb$/.test(n))return 'xlsb';if(/\.xlsx$|\.xlsm$/.test(n))return 'xlsx';if(/\.xls$/.test(n))return 'xls';return 'csv'};
+LK.openZip=async f=>{
+  const size=f.size,tail=await sliceBuf(f,Math.max(0,size-66000),size);let e=-1;
+  for(let i=tail.length-22;i>=0;i--)if(tail[i]===0x50&&tail[i+1]===0x4b&&tail[i+2]===5&&tail[i+3]===6){e=i;break}
+  if(e<0)throw new Error('NOZIP');
+  const n=u16(tail,e+10),cdSize=u32(tail,e+12),cdOff=u32(tail,e+16);
+  if(cdOff===0xffffffff||n===0xffff)throw new Error('ZIP64');
+  const cd=await sliceBuf(f,cdOff,cdOff+cdSize);const E={};let p=0;
+  for(let i=0;i<n;i++){if(u32(cd,p)!==0x02014b50)throw new Error('NOZIP');
+    const meth=u16(cd,p+10),cs=u32(cd,p+20),us=u32(cd,p+24),nl=u16(cd,p+28),el=u16(cd,p+30),cl=u16(cd,p+32),lo=u32(cd,p+42);
+    E[td.decode(cd.subarray(p+46,p+46+nl))]={meth,cs,us,lo};p+=46+nl+el+cl}
+  return {f,E,async stream(name){const m=E[name];if(!m)throw new Error('NOENTRY:'+name);
+    const lh=await sliceBuf(f,m.lo,m.lo+30);const ds=m.lo+30+u16(lh,26)+u16(lh,28);
+    let s=f.slice(ds,ds+m.cs).stream();if(m.meth===8)s=s.pipeThrough(new DecompressionStream('deflate-raw'));else if(m.meth!==0)throw new Error('METHOD');return s},
+   async bytes(name){const rd=(await this.stream(name)).getReader();const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length}const o=new Uint8Array(n);let q=0;for(const x of parts){o.set(x,q);q+=x.length}return o}}
+};
+const ent=s=>s.indexOf('&')<0?s:s.replace(/&(#x[0-9a-f]+|#\d+|lt|gt|amp|quot|apos);/gi,(m,g)=>g[0]==='#'?String.fromCodePoint(g[1]==='x'||g[1]==='X'?parseInt(g.slice(2),16):+g.slice(1)):({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"}[g.toLowerCase()]));
+async function eachText(stream,cb){const rd=stream.getReader(),dec=new TextDecoder('utf-8');for(;;){const {done,value}=await rd.read();if(done)break;if(await cb(dec.decode(value,{stream:true}))===false){try{rd.cancel()}catch(e){}return}}const t=dec.decode();if(t)await cb(t)}
+const colIdx=r=>{let n=0;for(let i=0;i<r.length;i++){const c=r.charCodeAt(i);if(c>=65&&c<=90)n=n*26+c-64;else if(c>=97&&c<=122)n=n*26+c-96;else break}return n-1};
+// ---------- XLSX
+LK.xlsxSheets=async z=>{
+  const wb=td.decode(await z.bytes('xl/workbook.xml')),rl=td.decode(await z.bytes('xl/_rels/workbook.xml.rels'));const rel={};
+  for(const m of rl.matchAll(/<Relationship\b[^>]*>/g)){const a=m[0],id=/\bId="([^"]*)"/.exec(a),t=/\bTarget="([^"]*)"/.exec(a);if(id&&t)rel[id[1]]=t[1]}
+  const out=[];for(const m of wb.matchAll(/<sheet\b[^>]*>/g)){const a=m[0],nm=/\bname="([^"]*)"/.exec(a),id=/\br:id="([^"]*)"/.exec(a);if(nm&&id&&rel[id[1]]){let t=rel[id[1]];t=t[0]==='/'?t.slice(1):'xl/'+t;out.push({name:ent(nm[1]),path:t})}}
+  return out};
+LK.xlsxShared=async z=>{const S=[];if(!z.E['xl/sharedStrings.xml'])return S;let buf='';
+  await eachText(await z.stream('xl/sharedStrings.xml'),t=>{buf+=t;let p=0;for(;;){const a=buf.indexOf('<si',p);if(a<0)break;if(buf[a+3]!=='>'&&buf[a+3]!==' '&&buf[a+3]!=='/'){p=a+3;continue}const b=buf.indexOf('</si>',a);const sc=buf.indexOf('/>',a);
+      if(b<0){if(sc>=0&&sc<buf.indexOf('>',a)+1&&buf[sc-1]!=='t'){}break}
+      const x=buf.slice(a,b);let s='';for(const m of x.matchAll(/<t\b[^>]*?(?:\/>|>([^<]*)<\/t>)/g))s+=m[1]||'';S.push(ent(s));p=b+5}
+    buf=buf.slice(p)});return S};
+LK.xlsxRows=async(z,path,S,onRow,prog)=>{let buf='',nrow=0,stop=false;
+  await eachText(await z.stream(path),async t=>{buf+=t;let p=0;
+    for(;;){const a=buf.indexOf('<row',p);if(a<0)break;const gt=buf.indexOf('>',a);if(gt<0)break;
+      let b,body;if(buf[gt-1]==='/'){b=gt+1;body=''}else{const c=buf.indexOf('</row>',gt);if(c<0)break;body=buf.slice(gt+1,c);b=c+6}
+      const row=[];const re=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;let m;
+      while((m=re.exec(body))){const at=m[1],inner=m[2]||'';const r=/\br="([A-Za-z]+)\d+"/.exec(at);const ci=r?colIdx(r[1]):row.length;const ty=/\bt="(\w+)"/.exec(at);let v='';
+        if(inner){if(ty&&ty[1]==='inlineStr'){for(const q of inner.matchAll(/<t\b[^>]*>([^<]*)<\/t>/g))v+=ent(q[1])}else{const vm=/<v>([^<]*)<\/v>/.exec(inner);if(vm){v=vm[1];if(ty&&ty[1]==='s')v=S[+v]??'';else if(ty&&(ty[1]==='str'))v=ent(v);else if(ty&&ty[1]==='b')v=v==='1'?'1':'0';else if((!ty||ty[1]==='n')&&/^-?\d+\.\d{10,}$/.test(v))v=String(+(+v).toPrecision(12))}}}
+        while(row.length<ci)row.push('');row[ci]=v}
+      nrow++;p=b;try{onRow(row)}catch(e){stop=e;return false}
+      if(prog&&nrow%2000===0)await prog(nrow)}
+    buf=buf.slice(p)});
+  if(stop)throw stop};
+// ---------- XLSB
+const rdVar=(b,p)=>{let i=b[p++];if(i&0x80)i=(i&0x7f)|(b[p++]<<7);let l=0,sh=0;for(let k=0;k<4;k++){const c=b[p++];l|=(c&0x7f)<<sh;sh+=7;if(!(c&0x80))break}return [i,l,p]};
+const wstr=(b,o)=>{const n=u32(b,o);return [new TextDecoder('utf-16le').decode(b.subarray(o+4,o+4+2*n)),o+4+2*n]};
+LK.xlsbSheets=async z=>{
+  const wb=await z.bytes('xl/workbook.bin'),rl=td.decode(await z.bytes('xl/_rels/workbook.bin.rels'));const rel={};
+  for(const m of rl.matchAll(/<Relationship\b[^>]*>/g)){const a=m[0],id=/\bId="([^"]*)"/.exec(a),t=/\bTarget="([^"]*)"/.exec(a);if(id&&t)rel[id[1]]=t[1]}
+  const out=[];let p=0;while(p<wb.length){const [i,l,q]=rdVar(wb,p);if(i===156){const [rid,o]=wstr(wb,q+8);const [nm]=wstr(wb,o);if(rel[rid]){let t=rel[rid];t=t[0]==='/'?t.slice(1):'xl/'+t;out.push({name:nm,path:t})}}p=q+l}
+  return out};
+LK.xlsbShared=async z=>{const S=[];if(!z.E['xl/sharedStrings.bin'])return S;const b=await z.bytes('xl/sharedStrings.bin');let p=0;
+  while(p<b.length){const [i,l,q]=rdVar(b,p);if(i===19){S.push(wstr(b,q+1)[0])}p=q+l}return S};
+LK.xlsbRows=async(z,path,S,onRow,prog)=>{
+  const rd=(await z.stream(path)).getReader();let buf=new Uint8Array(0),pos=0,eof=false,row=null,nrow=0;
+  const dv=new DataView(new ArrayBuffer(8)),u16d=new TextDecoder('utf-16le');
+  const flush=()=>{if(row===null)return;const r=row;row=null;nrow++;onRow(r)};
+  const num=v=>{if(Number.isInteger(v)&&Math.abs(v)<1e15)return String(v);return String(+v.toPrecision(12))};
+  while(true){
+    if(buf.length-pos<(1<<20)&&!eof){const {done,value}=await rd.read();if(done)eof=true;else{const nb=new Uint8Array(buf.length-pos+value.length);nb.set(buf.subarray(pos));nb.set(value,buf.length-pos);buf=nb;pos=0}}
+    if(pos>=buf.length)break;
+    if(buf.length-pos<6&&!eof)continue;
+    const [i,l,q]=rdVar(buf,pos);
+    if(q+l>buf.length&&!eof){const {done,value}=await rd.read();if(done)eof=true;else{const nb=new Uint8Array(buf.length-pos+value.length);nb.set(buf.subarray(pos));nb.set(value,buf.length-pos);buf=nb;pos=0}continue}
+    const d=q;
+    if(i===0){flush();row=[];if(prog&&nrow%5000===0&&nrow)await prog(nrow)}
+    else if(row!==null&&i>=1&&i<=13){const col=u32(buf,d),dd=d+8;let v='';
+      if(i===7)v=S[u32(buf,dd)]??'';
+      else if(i===5||i===9){dv.setUint8(0,0);for(let k=0;k<8;k++)dv.setUint8(k,buf[dd+k]);v=num(dv.getFloat64(0,true))}
+      else if(i===2){const r=u32(buf,dd);let x;if(r&2)x=r>>2;else{dv.setUint32(0,0,true);dv.setUint32(4,(r&0xfffffffc)>>>0,true);x=dv.getFloat64(0,true)}if(r&1)x/=100;v=num(x)}
+      else if(i===4||i===10)v=String(buf[dd]);
+      else if(i===6||i===8){const n=u32(buf,dd);v=u16d.decode(buf.subarray(dd+4,dd+4+2*n))}
+      while(row.length<col)row.push('');row[col]=v}
+    pos=q+l;
+  }
+  flush()};
+// ---------- sheet driver: tries sheets in order (hinted first) until onRow's header detection succeeds
+LK.readXl=async(file,kind,mk,hint,prog)=>{
+  let z;try{z=await LK.openZip(file)}catch(e){throw new Error(e.message==='ZIP64'?'ZIP64':'NOZIP')}
+  const sheets=await (kind==='xlsb'?LK.xlsbSheets(z):LK.xlsxSheets(z));if(!sheets.length)throw new Error('NOHDR');
+  if(hint)sheets.sort((a,b)=>(hint.test(b.name)?1:0)-(hint.test(a.name)?1:0));
+  const S=await (kind==='xlsb'?LK.xlsbShared(z):LK.xlsxShared(z));let last;
+  for(const sh of sheets){const h=mk();try{await (kind==='xlsb'?LK.xlsbRows:LK.xlsxRows)(z,sh.path,S,h.onRow,prog);return h.finish(sh.name)}catch(e){if(String(e&&e.message)==='NOHDR'&&!h.found()){last=e;continue}throw e}}
+  throw last||new Error('NOHDR')};
+if(typeof module!=='undefined')module.exports=LK;
+})();
+<@/script><script>window.__D=@@DATA@@;window.__M=@@META@@;<@/script><script>(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=s=>'<bdi dir="ltr">'+esc(s)+'</bdi>';
+const SNAP='';
+let DATA={inv:null,spl:null,wld:null,tp:null},ASOF={inv:SNAP,spl:SNAP,wld:SNAP,tp:SNAP},SRC={inv:'',spl:'',wld:'',tp:''},IX=null;
+const NAMES={inv:'الجرد (Inventory)',spl:'Spool Dump',wld:'Weld Dump',tp:'TP Technip'};
+// ---- IndexedDB
+const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('lk1',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const TO=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('IDB timeout')),ms))]);
+const dbGet0=async k=>{const d=await db();return new Promise((res,rej)=>{const q=d.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+let idbDead=false;const dbGet=k=>idbDead?Promise.reject(new Error('IDB off')):TO(dbGet0(k),2500).catch(e=>{idbDead=true;throw e});
+const dbPut0=async(k,v)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})};
+const dbPut=(k,v)=>TO(dbPut0(k,v),20000);
+const dbDel=async k=>{const d=await db();return new Promise((res)=>{const t=d.transaction('s','readwrite');t.objectStore('s').delete(k);t.oncomplete=()=>res()})};
+function inflateRaw(src,start){let pos=start,bb=0,bc=0;const out=[];let o=new Uint8Array(1<<20),op=0;
+const need=n=>{while(bc<n){bb|=src[pos++]<<bc;bc+=8}};const bits=n=>{if(!n)return 0;need(n);const v=bb&((1<<n)-1);bb>>>=n;bc-=n;return v};
+const put=b=>{if(op===o.length){const t=new Uint8Array(o.length*2);t.set(o);o=t}o[op++]=b};
+const mk=l=>{const c=new Uint16Array(16),s=new Uint16Array(16),sy=new Uint16Array(l.length);for(const x of l)c[x]++;c[0]=0;for(let i=1;i<16;i++)s[i]=s[i-1]+c[i-1];for(let i=0;i<l.length;i++)if(l[i])sy[s[l[i]]++]=i;return{c,sy}};
+const dec=t=>{let code=0,first=0,idx=0;for(let len=1;len<16;len++){code|=bits(1);const cnt=t.c[len];if(code-cnt<first)return t.sy[idx+(code-first)];idx+=cnt;first+=cnt;first<<=1;code<<=1}throw new Error('inflate')};
+const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+let fl,fd;{const l=new Uint8Array(288);for(let i=0;i<144;i++)l[i]=8;for(let i=144;i<256;i++)l[i]=9;for(let i=256;i<280;i++)l[i]=7;for(let i=280;i<288;i++)l[i]=8;fl=mk(l);fd=mk(new Uint8Array(30).fill(5))}
+let last;do{last=bits(1);const t=bits(2);if(t===0){bb=0;bc=0;const n=src[pos]|src[pos+1]<<8;pos+=4;for(let i=0;i<n;i++)put(src[pos++])}else{let lt,dt;if(t===1){lt=fl;dt=fd}else{const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],l=new Uint8Array(19);for(let i=0;i<nc;i++)l[ord[i]]=bits(3);const ct=mk(l),ls=new Uint8Array(nl+nd);let k=0;while(k<nl+nd){const s=dec(ct);if(s<16)ls[k++]=s;else{let p=0,r;if(s===16){p=ls[k-1];r=3+bits(2)}else if(s===17)r=3+bits(3);else r=11+bits(7);while(r--)ls[k++]=p}}lt=mk(ls.subarray(0,nl));dt=mk(ls.subarray(nl))}
+for(;;){const s=dec(lt);if(s<256)put(s);else if(s===256)break;else{const si=s-257,len=LB[si]+bits(LE[si]),ds=dec(dt),dist=DB[ds]+bits(DE[ds]);for(let i=0;i<len;i++)put(o[op-dist])}}}}while(!last);
+return o.subarray(0,op)}
+async function gunzipJSON(b64){if(b64.slice(0,4)==='RAW:')return JSON.parse(decodeURIComponent(escape(atob(b64.slice(4)))));
+  const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  if(typeof DecompressionStream==='undefined'){let p=10;const f=bin[3];if(f&4)p+=2+(bin[p]|bin[p+1]<<8);if(f&8)while(bin[p++]);if(f&16)while(bin[p++]);if(f&2)p+=2;return JSON.parse(new TextDecoder().decode(inflateRaw(bin,p)))}
+  const ds=new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')));return JSON.parse(await ds.text())}
+function rebuild(){IX=LK.build(DATA.inv,DATA.spl,DATA.wld);CI=LK.buildCircuits(IX,DATA.tp);CV=null;if(window.circRefresh)window.circRefresh()}
+let CI=null,CV=null,LASTISO='';
+function stat(){
+  const has=k=>DATA[k]&&DATA[k].length>0;const ks=(window.__NOTP?['inv','spl','wld']:['inv','spl','wld','tp']);
+  const ds=ks.filter(has).map(k=>ASOF[k]);const same=ds.every(d=>d===ds[0]);
+  $('asof').innerHTML=ks.map(k=>'<div>'+NAMES[k]+': '+(has(k)?'<b>'+L(ASOF[k])+'</b> <span class="mut">('+SRC[k]+', '+DATA[k].length.toLocaleString('en')+' صف)</span>':'<span class="mut">لسه ما اترفعش</span>')+'</div>').join('')+
+   (same?'':'<div class="warn">تنبيه: تواريخ الملفات مختلفة. النتيجة بتجمع ملفات من أيام مختلفة.</div>');
+  $('banner').innerHTML=(ds.length?'بيانات بتاريخ '+L(ds.slice().sort()[0])+(same?'':' (وفيه ملفات أحدث)')+' &mdash; مش حالة حية. ':'مفيش بيانات متخزنة. افتح "تحديث البيانات" وارفع الملفات. ')+'الحالة هنا حالة إنشائية فقط (construction status)، مش QC ولا قبول اختبار.';
+}
+async function init(){
+  $('q1').disabled=$('q2').disabled=$('q3').disabled=false;
+  $('msg').textContent='جاري تحميل البيانات...';const errs=[];
+  const M=window.__M||{};
+  for(const k of ['inv','spl','wld','tp']){
+    DATA[k]=[];
+    let o=null;try{o=await dbGet(k)}catch(e){o=null}
+    try{
+      if(o&&(o.t||0)>(M.built||0)){DATA[k]=o.rows;ASOF[k]=o.asof;SRC[k]='مرفوع: '+o.name}
+      else{DATA[k]=await gunzipJSON(window.__D[k]);if(DATA[k].length&&M.asof&&M.asof[k]){ASOF[k]=M.asof[k];SRC[k]=M.src[k]}}
+    }catch(e){DATA[k]=[];errs.push(NAMES[k]+': '+(e&&e.message||e))}
+    $('msg').textContent='جاري تحميل البيانات... '+NAMES[k];await new Promise(r=>setTimeout(r,0));
+  }
+  try{rebuild();stat();$('msg').textContent=errs.length?'مشكلة في تحميل: '+errs.join(' | ')+'. جرب ترفع الملفات تاني من تحديث البيانات.':''}catch(e){$('msg').textContent='فشل تحميل البيانات: '+(e&&e.message||e)}
+}
+// ---- upload
+const ERR=e=>{const m=String(e&&e.message||e);if(m==='XLS')return 'ملفات XLS القديمة مش مدعومة. احفظ الملف في Excel بصيغة XLSX أو XLSB أو CSV.';if(m==='NOZIP'||m==='METHOD')return 'الملف مش XLSX/XLSB سليم أو تالف.';if(m==='ZIP64')return 'الملف كبير جدا لقراءته هنا (ZIP64). احفظه بدون الأعمدة الزيادة أو بصيغة CSV.';if(m.startsWith('NOENTRY'))return 'الملف ناقص أجزاء داخلية، مش XLSX/XLSB سليم.';if(m==='NOHDR')return 'مش لاقي صف العناوين في أول 60 صف. تأكد إن الملف CSV وإنه الملف الصح.';if(m.startsWith('MISSING:'))return 'ناقص عمود مطلوب: '+m.slice(8)+'. الملف ده مش النوع المختار أو العناوين اتغيرت.';return 'خطأ: '+m};
+async function upload(k,file){
+  const out=$('up_'+k);const asof=$('asofin').value;
+  if(!asof){out.innerHTML='<span class="bad">اختار تاريخ الملف الأول (as-of).</span>';return}
+  if(!/\.(csv|xlsx|xlsm|xlsb)$/i.test(file.name)){out.innerHTML='<span class="bad">نوع الملف مش مدعوم. ارفع CSV أو XLSX أو XLSB. ملفات XLS القديمة احفظها الأول بصيغة XLSX.</span>';return}
+  if(DATA[k]&&DATA[k].length&&asof<ASOF[k]){out.innerHTML='<span class="bad">مرفوض: التاريخ '+L(asof)+' أقدم من الحالي '+L(ASOF[k])+'.</span>';return}
+  if(DATA[k]&&DATA[k].length&&asof===ASOF[k]&&!confirm(T('نفس التاريخ مرفوع قبل كده. استبدال؟')))return;
+  out.textContent='جاري القراءة...';const t0=performance.now();
+  try{
+    const r=await LK.readTable(file,LK.SPEC[k],async n=>{out.textContent=n?'جاري القراءة... '+n.toLocaleString('en')+' صف':'جاري القراءة...';await new Promise(r=>setTimeout(r,0))});
+    if(!r.rows.length){out.innerHTML='<span class="bad">الملف مفيهوش صفوف.</span>';return}
+    DATA[k]=r.rows;ASOF[k]=asof;SRC[k]='مرفوع: '+file.name;
+    let kept=true;if(idbDead)kept=false;else{try{await TO(dbPut0(k,{rows:r.rows,asof,name:file.name,t:Date.now()}),8000)}catch(e){kept=false}}
+    rebuild();stat();
+    out.innerHTML='<span class="ok">تم: '+(r.sheet?'(شيت '+esc(r.sheet)+') ':'')+r.rows.length.toLocaleString('en')+' صف في '+((performance.now()-t0)/1000).toFixed(1)+' ث.</span>'+(r.optional_missing.length?' <span class="warn">أعمدة اختيارية مش موجودة: '+esc(r.optional_missing.join(', '))+'</span>':'');
+    const others=(window.__NOTP?['inv','spl','wld']:['inv','spl','wld','tp']).filter(x=>x!==k).map(x=>'<div>• '+NAMES[x]+' '+(DATA[x].length?L(ASOF[x]):'<span class="mut">لسه ما اترفعش</span>')+'</div>').join('');
+    if(!kept)out.innerHTML+='<div class="warn">المتصفح مش بيحفظ البيانات. الملف شغال دلوقتي بس، وهيرجع فاضي لما تقفل الصفحة. استخدم Save updated tool.</div>';
+    out.innerHTML+='<div class="ok" style="margin-top:4px">اتحدّث: '+NAMES[k]+' بس. الباقي زي ما هو:'+others+'</div>';
+    run();
+  }catch(e){out.innerHTML='<span class="bad">'+esc(ERR(e))+'</span>'}
+}
+async function reset(){if(!confirm(T('مسح البيانات المرفوعة من المتصفح؟')))return;for(const k of ['inv','spl','wld','tp'])await dbDel(k);location.reload()}
+
+async function gzB64(obj){if(typeof CompressionStream==='undefined')return 'RAW:'+btoa(unescape(encodeURIComponent(JSON.stringify(obj))));const cs=new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip')));const buf=new Uint8Array(await cs.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)}
+async function buildExport(){
+  const tpl=document.getElementById('tpl').textContent.replace(/<@\/script/gi,'<\/script');
+  const Dn={};for(const k of ['inv','spl','wld','tp'])Dn[k]=await gzB64(DATA[k]);
+  const meta=JSON.stringify({built:Date.now(),asof:ASOF,src:SRC});
+  const enc=t=>t.replace(/<\/script/gi,'<@/script');
+  const out=tpl.replace(/@@(DATA|META|TPL)@@/g,(m,k)=>k==='DATA'?JSON.stringify(Dn):k==='META'?meta.replace(/<\/script/gi,'<\\/script'):enc(tpl));
+  return new Blob([out],{type:'text/html'})}
+async function saveTool(){const m=$('savemsg');m.textContent='جاري تجهيز الملف...';
+  try{const b=await buildExport();window.__lastExport=b;const d=['inv','spl','wld','tp'].map(k=>ASOF[k]).sort().pop();
+    const url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='Spool_Management_'+d+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    m.textContent='تم تجهيز الملف Spool_Management_'+d+'.html ('+(b.size/1048576).toFixed(1)+' MB). فيه البيانات المحدّثة جوّاه. ابعته للموبايل وافتحه.'}
+  catch(e){m.textContent='مقدرتش أجهّز الملف: '+(e&&e.message||e)}}
+// ---- display
+const FL={unread:'تاريخ مش مقروء',y1900:'تاريخ 1900 (شاذ)',future:'تاريخ بعد تاريخ اللقطة'};
+function dv(v,asof){if(!v)return '<span class="mut">فاضي</span>';const f=LK.fd(v),fl=LK.dateFlag(v,asof);return L(f)+(fl?' <span class="flag">'+FL[fl]+'</span>':'')}
+function wnBox(iso){const X=LK.weldNext(IX.ISO,iso);if(!X)return '';if(X.nofac)return '<div class="wn"><div class="mut">رقم اللحام: ملف Weld Dump مفيهوش عمود Dia Inch Factor.</div></div>';if(X.none)return '<div class="wn"><div class="mut">رقم اللحام: مفيش لحامات Y مسجلة للـ ISO ده.</div></div>';
+  return '<div class="wn"><div class="wr"><span>أعلى رقم لحام (Y) في الـ ISO</span><b>'+X.pad(X.max)+'</b></div>'+(X.max!==X.maxLive?'<div class="mut" style="font-size:12.5px">الرقم '+X.pad(X.max)+' لحام ملغي (Cancelled).</div>':'')+'</div>'}
+const uniq=(l,f)=>[...new Set(l.map(f).filter(Boolean))];
+
+const FC=(()=>{const Y='#f2c200',DB='#14316b',W='#ffffff',BK='#1a1a1a',R='#d62828',G='#2e9d4a',LB='#6ab7e6',OR='#f08a1c',BL='#1f6fd1',BR='#7a4a21',VI='#8b4fb8',OC='#c99a1b',GY='#c5c7c4';
+const g=(codes,name,cols,note)=>codes.split(' ').map(c=>[c,{n:name,c:cols,note}]);
+return Object.fromEntries([].concat(
+g('GAS HRG REG','أصفر',[Y]),g('CND CNT HPC MPC LPC PCD','أزرق غامق + أبيض',[DB,W]),g('HPF','بنفسجي غامق',['#4b1d6e']),g('SVH SGS','أصفر مغرة (Yellow ochre)',[OC]),
+g('LPG CLG','أحمر + أخضر',[R,G]),g('KER','أزرق فاتح + أصفر',[LB,Y]),g('NAP','بني + بنفسجي',[BR,VI]),g('GAL HGO FLO DSO','برتقالي + أزرق',[OR,BL]),
+g('VGO MGO LGO','أزرق غامق + أسود',[DB,BK]),g('ASW AWA OSW OWS PRW SLD WHW CPD WTW','أزرق غامق',[DB]),g('TRW','أزرق فاتح',[LB]),g('RES','أسود + أخضر',[BK,G]),
+g('HFL LFL LBL','برتقالي',[OR]),g('NIT','أبيض',[W]),g('HYD','أصفر + أحمر',[Y,R]),g('AMN AMW','بني فاتح',['#a9794a']),g('SUL','أصفر خردلي (Mustard)',['#d4a017']),
+g('CAU CAW CSA','بنفسجي RAL 4001',['#8a5a83']),g('INA UTA AIR ATM VEG','أزرق فاتح RAL 5012',['#3b83bd']),
+g('LPS','باند أحمر واحد',[R]),g('LMS MMS MPS STE','باندين أحمر',[R,R]),g('HPS HSS ISS','3 باندات أحمر',[R,R,R]),
+g('PWA','أخضر فاتح RAL 6017 + باند أزرق',['#4c9141',BL]),
+g('BFW DTW DWA CWR CWS RWA SNW STW TPW UWA WAT CBD HBW IWW IBD CLD','أخضر مصفر RAL 6018',['#57a639']),
+g('CFH FLH FUG NTG','أصفر زعفران RAL 1017',['#f3a505']),g('FWA','أحمر كارمين RAL 3002',['#a2231d']),
+g('PRO HCB SLH SLP HYH BDH','رمادي فاتح RAL 7035 (بدون باند)',[GY]),
+g('ATS','رمادي RAL 7035 + باند ليموني',[GY,'#bfd730']),g('CAT','رمادي RAL 7035 + باند ذهبي',[GY,'#d4a72c']),g('CHP','رمادي RAL 7035 + باند وردي',[GY,'#f4a6c0']),
+g('CSW','رمادي RAL 7035 + باند سلموني',[GY,'#fa8072']),g('PHO','رمادي RAL 7035 + باند برونزي',[GY,'#cd7f32']),g('HYP','رمادي RAL 7035 + باند قرمزي',[GY,'#dc143c'])));})();
+function fluidChip(iso){const f=((String(iso||'').split(/[-_]/))[1]||'').toUpperCase();if(!f)return '';const x=FC[f];
+  if(!x)return '<div class="fl"><span class="mut">'+esc(f)+': مش في جدول الألوان</span></div>';
+  return '<div class="fl"><span class="sw">'+x.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span> '+x.n+' <span class="mut">('+esc(f)+')</span></div>'}
+function paintChip(code,iso){const c=String(code||'').trim().toUpperCase();
+  if(c==='A1')return fluidChip(iso);
+  if(c==='A2')return '<div class="fl"><span class="sw"><i style="background:#c0c0c0"></i></span> فضي</div>';
+  if(c==='A4')return '<div class="fl"><span class="sw"><i style="background:#2b2b2b"></i></span> غامق</div>';
+  return ''}
+function lineCard(iso){const l=IX.ISO.get(LK.norm(iso).replace(/_/g,'-'))||[];
+  let len=0;const tps=[],ln=[],pds=[],rev=[],mat=[],pt=[],dia=[];
+  for(const e of l){for(const r of e.spl){if(/cancel/i.test(r[5]))continue;tps.push(r[4]);ln.push(r[10]);pds.push(r[9]);rev.push(r[3]);mat.push(r[12]);pt.push(r[13]);dia.push(r[14])}
+    const r0=e.spl.find(r=>!/cancel/i.test(r[5]));if(r0)len+=parseFloat(r0[8])||0}
+  const kv=(t,v)=>v?'<span>'+t+'</span><b>'+v+'</b>':'';
+  return '<div class="card"><div class="hd">'+L(iso)+'</div>'+wnBox(iso)+'<div class="kv" style="margin-top:8px">'+kv('TP',uniq(tps,x=>x).map(L).join('<br>'))+kv('Line',uniq(ln,x=>x).map(L).join(' ، '))+kv('PDS',uniq(pds,x=>x).map(L).join(' ، '))+kv('ISO Rev',uniq(rev,x=>x).map(L).join(' ، '))+kv('الخامة (Material)',uniq(mat,x=>x).map(L).join(' ، '))+kv('الدهان (Paint System)',uniq(pt,x=>x).map(L).join(' ، ')+uniq(pt,x=>x).map(p=>paintChip(p,iso)).join(''))+kv('قطر الخط (بوصة)',(()=>{const v=dia.map(x=>parseFloat(x)).filter(x=>x>0);return v.length?L(String(Math.max(...v))):''})())+kv('السبولات',String(l.length))+kv('الطول الكلي',len?(Math.round(len*10)/10)+' م':'')+'</div></div>'}
+function spoolBtn(e){const ws=LK.weldSummary(e);
+  const at=e.inv.length?(e.inv.some(r=>/at site/i.test(r[3]))?['c-g','في الموقع (AT SITE)']:['c-y','الموقع: '+(e.inv[0][3]||'فاضي')]):['c-n','مش في الجرد'];
+  const er=e.spl.map(r=>r[6]);const eh=!e.spl.length?['c-n','مش في Spool Dump']:er.some(x=>x&&!/^na$/i.test(x))?['c-g','Erected: متركّب (Spool Dump)']:er.some(x=>/^na$/i.test(x))?['c-n','Erected: NA غير معروف']:['c-r','Erected: مفيش تاريخ مسجل'];
+  const wh=!e.w.length?['c-n','مفيش لحامات']:!ws.field?['c-n','مفيش لحامات ميدانية']:['c-'+(ws.fieldDone===ws.field?'g':'r'),'لحامات ميدانية: '+ws.fieldDone+'/'+ws.field];
+  const bc=(e.spl[0]&&e.spl[0][2])||(e.inv[0]&&e.inv[0][2])||'';const r0=e.spl[0];
+  return '<button class="item" data-sp="'+esc(e.sp)+'"><div class="l1">'+esc(e.sp)+(bc?' &nbsp; <span class="mut" style="font-weight:400">'+esc(bc)+'</span>':'')+'</div><div class="chips" style="margin:6px 0 0">'+[at,eh,wh].map(c=>'<span class="chip '+c[0]+'">'+c[1]+'</span>').join('')+'</div>'+(r0&&r0[8]?'<div class="l2"><span>الطول '+esc(r0[8])+' م</span></div>':'')+'</button>'}
+function lineView(iso){const l=(IX.ISO.get(LK.norm(iso).replace(/_/g,'-'))||[]).slice().sort((a,b)=>a.sp.localeCompare(b.sp,undefined,{numeric:true}));
+  return lineCard(iso)+'<h3>السبولات ('+l.length+')</h3>'+l.map(spoolBtn).join('')}
+function card(e){
+  const ws=LK.weldSummary(e);const s=e.spl[0],inv=e.inv;const flags=[];
+  let h='<div class="card"><div class="hd">'+L(e.iso)+' &nbsp; '+L(e.sp)+'</div>';
+  {const at=inv.length?inv.some(r=>/at site/i.test(r[3]))?['c-g','في الموقع (AT SITE)']:['c-y','الموقع: '+(inv[0][3]||'فاضي')]:['c-n','مش في الجرد'];
+   const er=e.spl.map(r=>r[6]);const eh=!e.spl.length?['c-n','مش في Spool Dump']:er.some(x=>x&&!/^na$/i.test(x))?['c-g','Erected: متركّب (Spool Dump)']:er.some(x=>/^na$/i.test(x))?['c-n','Erected: NA غير معروف']:['c-r','Erected: مفيش تاريخ مسجل'];
+   const wh=!e.w.length?['c-n','مفيش لحامات في Weld Dump']:!ws.field?['c-n','مفيش لحامات ميدانية']:ws.fieldDone===ws.field?['c-g','لحامات ميدانية: '+ws.fieldDone+'/'+ws.field+' متلحمة']:['c-r','لحامات ميدانية: '+ws.fieldDone+'/'+ws.field+' متلحمة'];
+   h+='<div class="chips">'+[at,eh,wh].map(c=>'<span class="chip '+c[0]+'">'+c[1]+'</span>').join('')+'</div>';}
+  const bcs=[...new Set([...inv.map(r=>r[2]),...e.spl.map(r=>r[2])].filter(Boolean))];
+  h+='<div class="kv"><span>الباركود</span><b>'+(bcs.length?bcs.map(L).join(' ، '):'<span class="mut">غير مسجل</span>')+'</b>';
+  if(s)h+='<span>TP</span><b>'+(s[4]?L(s[4]):'<span class="mut">فاضي</span>')+'</b><span>Line</span><b>'+L(s[10]||'-')+'</b><span>الطول</span><b>'+L(s[8]||'-')+'</b><span>PDS</span><b>'+L(s[9]||'-')+'</b><span>ISO Rev</span><b>'+L(s[3]||'-')+'</b>';
+  h+='</div>';
+  h+='<h4>الجرد (Inventory)</h4>';
+  if(!inv.length)h+='<p class="mut">مش موجود في ملف الجرد.</p>';
+  inv.forEach((r,i)=>{h+=(inv.length>1?'<div class="mut">صف '+(i+1)+'</div>':'')+'<table><tr><th>Location</th><td>'+L(r[3]||'-')+'</td></tr>'+
+   [['SR1',4,5],['SR2',6,7],['SR3 (الوصول)',8,9]].map(x=>'<tr><th>'+x[0]+'</th><td>'+(r[x[1]]?L(r[x[1]]):'<span class="mut">فاضي</span>')+'</td><td>'+dv(r[x[2]],ASOF.inv)+'</td></tr>').join('')+
+   '<tr><th>Bunker date</th><td colspan="2">'+dv(r[12],ASOF.inv)+'</td></tr>'+(r[13]?'<tr><th>SIZE</th><td colspan="2">'+L(r[13])+'</td></tr>':'')+(r[11]?'<tr><th>Note</th><td colspan="2">'+esc(r[11])+'</td></tr>':'')+'</table>'});
+  if(inv.length>1)flags.push('أكتر من صف جرد لنفس السبول');
+  h+='<h4>Spool Dump (الـ Erected)</h4>';
+  if(!e.spl.length)h+='<p class="mut">مش موجود في Spool Dump.</p>';
+  e.spl.forEach(r=>{const er=r[6];let t;
+    if(!er)t='<span class="no">مفيش تاريخ مسجل</span>';else if(/^na$/i.test(er))t='<span class="mut">NA (غير معروف)</span>';else t='<span class="yes">متركّب حسب Spool Dump</span> '+dv(er,ASOF.spl);
+    h+='<table><tr><th>الخامة (Material)</th><td>'+(r[12]?L(r[12]):'<span class="mut">مش مسجلة</span>')+'</td></tr><tr><th>الدهان (Paint System)</th><td>'+(r[13]?L(r[13]):'<span class="mut">مش مسجل</span>')+paintChip(r[13],e.iso)+'</td></tr><tr><th>القطر بالبوصة (Spool diameter)</th><td>'+(r[14]&&+r[14]>0?L(r[14]):'<span class="mut">مش مسجل</span>')+'</td></tr><tr><th>ERECTED</th><td>'+t+'</td></tr><tr><th>TO SITE</th><td>'+dv(r[7],ASOF.spl)+'</td></tr><tr><th>Revision status</th><td>'+L(r[5]||'-')+'</td></tr>'+(r[11]?'<tr><th>Hold</th><td>'+L(r[11])+'</td></tr>':'')+'</table>';
+    if(/cancel/i.test(r[5]))flags.push('السبول ده Cancelled في Spool Dump');
+  });
+  if(e.spl.length&&e.spl.every(r=>/^\d/.test(r[6]||'')===false&&!/^na$/i.test(r[6]||''))&&ws.list.some(w=>w.field&&w.date))flags.push('ERECTED فاضي لكن فيه لحام ميداني متسجل بتاريخ (اختلاف سجلات، مش إثبات)');
+  if(e.spl.some(r=>r[6]&&!/^na$/i.test(r[6]))&&inv.length&&!inv.some(r=>/at site/i.test(r[3])))flags.push('Erected في Spool Dump لكن Location في الجرد مش AT SITE');
+  h+='<h4>اللحامات (Weld Dump)</h4>';
+  if(!e.w.length)h+='<p class="mut">مفيش لحامات للسبول ده في Weld Dump.</p>';
+  else{
+    h+='<div class="kv"><span>إجمالي اللحامات</span><b>'+ws.total+'</b><span>لحامات ميدانية (F)</span><b>'+ws.field+'</b><span>ميداني متلحم</span><b>'+ws.fieldDone+' / '+ws.field+'</b></div>';
+    if(ws.cancelledRows)h+='<p class="mut">صفوف Cancelled مستبعدة: '+ws.cancelledRows+'</p>';
+    if(!ws.list.length)h+='<p class="mut">كل صفوف اللحام Cancelled.</p>';
+    else h+='<table class="w"><tr><th>Weld</th><th>Cat</th><th>Type</th><th>Weld date</th><th>الحالة</th></tr>'+ws.list.map(w=>'<tr'+(w.replaced?' class="rep"':'')+'><td>'+L(w.no)+'</td><td>'+L(w.cat)+'</td><td>'+L(w.typ||'-')+'</td><td>'+dv(w.date,ASOF.wld)+'</td><td>'+(w.replaced?'استُبدل بـ C1/C2':w.date?'<span class="yes">متلحم</span>':'<span class="no">لسه</span>')+'</td></tr>').join('')+'</table>';
+  }
+  if(flags.length)h+='<div class="flags">'+flags.map(f=>'<div>⚑ '+esc(f)+'</div>').join('')+'</div>';
+  return h+'</div>';
+}
+function show(list,note){
+  const r=$('res');
+  if(!list.length){r.innerHTML='<p class="mut">مفيش نتيجة.</p>';return}
+  const cap=list.slice(0,30);
+  r.innerHTML=(note||'')+(list.length>cap.length?'<p class="mut">'+list.length+' نتيجة، معروض أول '+cap.length+'. ضيّق البحث.</p>':'')+cap.map(card).join('');
+}
+function run(){
+  if(!IX){$('res').innerHTML=$('q1').value||$('q2').value?'<p class="mut">لسه بيحمّل البيانات...</p>':'';return}const q1=$('q1').value.trim(),q2=$('q2').value.trim();
+  if(!q1&&!q2){$('res').innerHTML='';return}
+  if(q2){const l=IX.B.get(q2);show(l||[],l?'':'');if(!l)$('res').innerHTML='<p class="mut">الباركود '+L(q2)+' مش موجود.</p>';return}
+  const p=LK.parseQuery(q1);const ik=LK.norm(p.iso).replace(/_/g,'-');
+  if(p.sp){const e=IX.S.get(IX.K(p.iso,p.sp));if(e)return show([e]);
+    const l=IX.ISO.get(ik);$('res').innerHTML='<p class="mut">مفيش '+L(p.iso+' '+p.sp)+'.'+(l?' الـ ISO موجود وفيه سبولات: '+l.map(x=>L(x.sp)).join(' ، '):'')+'</p>';return}
+  let l=IX.ISO.get(ik);
+  if(!l){if(ik.length>=6){l=[];for(const [k,v] of IX.ISO){if(k.includes(ik)){l.push(...v);if(l.length>200)break}}}}
+  if(!l||!l.length){$('res').innerHTML='<p class="mut">'+(DATA.spl.length?'مفيش نتيجة لـ '+L(q1)+'.':'مفيش بيانات. ارفع Spool Dump من تحديث البيانات.')+'</p>';return}
+  l=l.slice().sort((a,b)=>a.sp.localeCompare(b.sp,undefined,{numeric:true}));
+  const isos=uniq(l,e=>e.iso);
+  if(isos.length===1){LASTISO=isos[0];$('res').innerHTML=lineView(isos[0]);return}
+  $('res').innerHTML='<p class="mut">'+isos.length+' خط (ISO)'+(isos.length>40?'، معروض أول 40. ضيّق البحث.':'')+'</p>'+isos.slice(0,40).map(i=>'<button class="item" data-iso="'+esc(i)+'"><div class="l1">'+esc(i)+'</div></button>').join('');
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.iso){const iso=b.dataset.iso;$('q1').value=iso;run();window.scrollTo(0,$('p1').offsetTop-10);return}
+    if(b.dataset.sp){const ent=IX.S.get(IX.K(LASTISO,b.dataset.sp));if(!ent)return;$('res').innerHTML='<div class="crumb"><button data-back="1">← الخط</button></div>'+card(ent);window.scrollTo(0,$('p1').offsetTop-10);return}
+    if(b.dataset.back){run();return}});
+  $('save').onclick=saveTool;
+  $('asofin').value=new Date().toISOString().slice(0,10);
+  $('q1').addEventListener('input',()=>{if($('q1').value)$('q2').value='';run()});
+  $('q2').addEventListener('input',()=>{if($('q2').value)$('q1').value='';run()});
+  ['inv','spl','wld','tp'].forEach(k=>$('f_'+k).addEventListener('change',e=>{const f=e.target.files[0];if(f)upload(k,f);e.target.value=''}));
+  $('reset').onclick=reset;init();
+  window.__lkx={wnBox,lineCard,lineView,spoolBtn,buildExport,card,L,esc,dv,get CI(){return CI},get IX(){return IX},get DATA(){return DATA},ASOF};window.__lk={get IX(){return IX},upload,run,ASOF};
+});
+})();
+
+(function(){
+const $=id=>document.getElementById(id);let X=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=s=>'<bdi dir="ltr">'+esc(s)+'</bdi>';
+const km=m=>(m/1000).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mm=m=>Math.round(m).toLocaleString('en');
+const STN={UC:'تحت الإنشاء (Under construction)',FC:'FC (Finish Construction)',REL:'Release for test',TEST:'Tested (H.TEST)',NA:'مش في شيت TP'};
+let view={t:'home'},T1=null;
+function dv(v){return v?L(v):''}
+function stBadge(c){const s=c.st;let t=STN[s.key];if(s.date&&s.key!=='UC')t+=' · '+s.date;return '<span class="stat s-'+s.key+'">'+(s.date&&s.key!=='UC'?STN[s.key]+' &middot; '+L(s.date):STN[s.key])+'</span>'}
+// ---- dashboard
+function dash(){
+  const A={'1B03':{n:0,len:0,rem:0,unk:0,big:[0,0,0],sm:[0,0,0]},'1D05':{n:0,len:0,rem:0,unk:0,big:[0,0,0],sm:[0,0,0]}};let nodump=0,notp=0,notpLen=0,ok=0;
+  for(const c of X.CI.values()){if(c.nodump){nodump++;continue}if(!c.tp){notp++;notpLen+=c.len;continue}
+    if(c.st.key!=='UC'||!A[c.area])continue;const a=A[c.area];a.n++;a.len+=c.len;a.rem+=c.remLen;a.unk+=c.unkLen;
+    const b=c.len>100?a.big:a.sm;b[0]++;b[1]+=c.len;b[2]+=c.remLen;if(/^ok$/i.test(c.tp[11]))ok++}
+  const T={n:A['1B03'].n+A['1D05'].n,len:A['1B03'].len+A['1D05'].len,rem:A['1B03'].rem+A['1D05'].rem,big:[0,0,0],sm:[0,0,0]};
+  for(const k in A)for(let i=0;i<3;i++){T.big[i]+=A[k].big[i];T.sm[i]+=A[k].sm[i]}
+  const kp=(id,t,a)=>'<button class="kpi'+(id==='all'?' tot':'')+'" data-list="'+id+'"><div class="t">'+t+'</div><div class="v">'+km(a.len)+' km</div><div class="s">'+a.n+' TP</div></button>';
+  const row=(t,x)=>'<tr><th>'+t+'</th><td class="n">'+x[0]+'</td><td class="n">'+km(x[1])+'</td></tr>';
+  let h='<h3>ملخص: لسه في مرحلة الـ construction (تحت الإنشاء)</h3><div class="dash">'+kp('1B03','B03',A['1B03'])+kp('1D05','D05',A['1D05'])+kp('all','الإجمالي B03 + D05',T)+'</div>';
+  h+='<div class="mut" style="font-size:12.5px">الرقم الكبير = الطول الكلي (km) لكل الـ TP اللي لسه تحت الإنشاء (مش FC)، سواء السبولات متركّبة أو لا. تحته عدد الـ TP. اضغط على أي مربع تشوف الـ TP.</div>';
+  h+='<h3>الـ TP دي حسب الحجم (الطول الكلي للـ TP)</h3><table class="dt"><tr><th></th><th>عدد الـ TP</th><th>الطول (km)</th></tr>'+row('أكبر من 100 متر',T.big)+row('100 متر أو أقل',T.sm)+'</table>';
+  h+='<details class="how" style="margin-top:8px"><summary>ملاحظات</summary><ul class="nt"><li>TP تحت الإنشاء يعني لسه مفيش له أي تاريخ من دول في شيت TP Technip: F.C أو TPC أو Release أو H.TEST أو Reinstatement.</li><li>الطول بتاع كل TP هو مجموع أطوال السبولات بتاعته من Spool Dump، من غير السبولات الملغية (Cancelled).</li><li>TP مش في شيت TP Technip: '+notp+' TP، '+km(notpLen)+' km. مش داخلة في الأرقام.</li><li>الأرقام دي حالة إنشاء بس، مش قبول اختبار ولا QC.</li></ul></details>';
+  return h}
+// ---- lists
+function circItem(c){const p=c.len?Math.round(100*(c.len-c.remLen-c.unkLen)/c.len):0;
+  return '<button class="item" data-c="'+esc(c.code)+'"><div class="l1">'+esc(c.code)+'</div><div class="chips" style="margin:6px 0 0">'+stBadgeSm(c)+'</div><div class="l2"><span>'+c.isos.size+' خط</span><span>'+c.n+' سبولة</span><span>الطول '+mm(c.len)+' م</span></div><div class="bar"><i style="width:'+p+'%"></i></div></button>'}
+function stBadgeSm(c){const s=c.st;return '<span class="chip s-'+s.key+'">'+STN[s.key]+(s.date&&s.key!=='UC'?' · '+L(s.date):'')+'</span>'}
+function list(arr,title,max){max=max||60;return '<h3>'+title+'</h3>'+(arr.length>max?'<p class="mut">'+arr.length+' TP، معروض أول '+max+'.</p>':'')+arr.slice(0,max).map(circItem).join('')}
+// ---- search
+function find(q){q=q.trim().toLowerCase();if(!q)return[];const out=[];
+  for(const c of X.CI.values()){const k=c.code.toLowerCase();if(k===q){return[c]}}
+  const dig=/^\d{1,5}$/.test(q)?q.replace(/^0+/,''):null;
+  for(const c of X.CI.values()){const k=c.code.toLowerCase();let ok=false;
+    if(dig){const m=/ptj-(?:[a-z]+-)?0*(\d+)-/.exec(k);ok=m&&m[1]===dig}else ok=k.includes(q);if(ok)out.push(c)}
+  return out}
+// ---- views
+function head(c){
+  const s=c.st,t=c.tp;let h='<div class="card"><div class="hd">'+L(c.code)+'</div><div class="chips">'+stBadgeSm(c)+(s.air?'<span class="chip c-b">Air blowing: '+L(s.air)+'</span>':'')+(c.area?'<span class="chip c-n">'+L(c.area)+'</span>':'')+(c.nodump?'<span class="chip c-n">مفيش سبولات للـ TP ده في Spool Dump</span>':'')+'</div>';
+  if(t){const S=[['F.C',t[2]],['TPC',t[3]],['Release',t[4]],['H.TEST',t[5]],['PTJ Reinst',t[6]],['Reinst',t[7]],['Air blowing',t[8]],['Seal weld (const)',t[9]],['Seal weld (QC)',t[10]]];
+    h+='<div class="stg">'+S.map(x=>'<span class="chip '+(x[1]?'on':'')+'">'+L(x[0]+': '+(x[1]||'—'))+'</span>').join('')+'</div>';
+    h+='<div class="mut" style="font-size:12.5px">الحالة المعروضة محسوبة من التواريخ المسجلة فقط، وبتبين إنشاء فقط، مش قبول اختبار.</div>'}
+  else h+='<p class="mut">الـ TP ده موجود في Spool Dump لكن مش في شيت TP Technip، فمفيش له حالة مرحلة.</p>';
+  h+='<div class="kv" style="margin-top:8px"><span>الخامة (Material)</span><b>'+((t&&t[12])?L(t[12]):'مش مسجلة')+'</b><span>الخطوط (ISO)</span><b>'+c.isos.size+'</b><span>السبولات</span><b>'+c.n+'</b><span>متركّب (Spool Dump)</span><b>'+c.E+'</b><span>NA غير معروف</span><b>'+c.U+'</b><span>مفيش تاريخ erected</span><b>'+c.N+'</b><span>الطول الكلي</span><b>'+mm(c.len)+' م</b><span>المتبقي (مفيش تاريخ erected)</span><b>'+mm(c.remLen)+' م</b></div></div>';return h}
+function lineItem(iso,arr){let e=0,n=0,u=0,len=0,rem=0,at=0;for(const a of arr){len+=a.len;if(a.er==='E')e++;else if(a.er==='U')u++;else{n++;rem+=a.len}if(a.e.inv.some(r=>/at site/i.test(r[3])))at++}
+  const p=arr.length?Math.round(100*e/arr.length):0;
+  return '<button class="item" data-l="'+esc(iso)+'"><div class="l1">'+esc(iso)+'</div><div class="l2"><span>'+arr.length+' سبولة</span><span>متركّب '+e+'</span><span>مفيش تاريخ '+n+'</span>'+(u?'<span>NA '+u+'</span>':'')+'<span>في الموقع '+at+'</span><span>'+mm(len)+' م</span></div><div class="bar"><i style="width:'+p+'%"></i></div></button>'}
+function spoolItem(a){const e=a.e,ws=LK.weldSummary(e);
+  const at=e.inv.length?(e.inv.some(r=>/at site/i.test(r[3]))?['c-g','في الموقع (AT SITE)']:['c-y','الموقع: '+(e.inv[0][3]||'فاضي')]):['c-n','مش في الجرد'];
+  const er=a.er==='E'?['c-g','Erected: متركّب (Spool Dump)']:a.er==='U'?['c-n','Erected: NA غير معروف']:['c-r','Erected: مفيش تاريخ مسجل'];
+  const wh=!e.w.length?['c-n','مفيش لحامات']:!ws.field?['c-n','مفيش لحامات ميدانية']:['c-'+(ws.fieldDone===ws.field?'g':'r'),'لحامات ميدانية: '+ws.fieldDone+'/'+ws.field];
+  const bc=(e.spl[0]&&e.spl[0][2])||(e.inv[0]&&e.inv[0][2])||'';
+  return '<button class="item" data-s="'+esc(e.sp)+'"><div class="l1">'+esc(e.sp)+(bc?' &nbsp; <span class="mut" style="font-weight:400">'+esc(bc)+'</span>':'')+'</div><div class="chips" style="margin:6px 0 0">'+[at,er,wh].map(c=>'<span class="chip '+c[0]+'">'+c[1]+'</span>').join('')+'</div><div class="l2"><span>الطول '+(a.len?a.len+' م':'—')+'</span></div></button>'}
+function crumbs(c,iso){return '<div class="crumb"><button data-go="home">TP</button><span>›</span><button data-go="c">'+esc(c.code.replace(/^.*?(PTJ-.*)$/,'$1'))+'</button>'+(iso?'<span>›</span><button data-go="l">'+esc(iso)+'</button>':'')+'</div>'}
+function render(){
+  if(!X||!X.CI)return;const R=$('cres');let h='';
+  if(view.t==='home'){if(view.q){const r=find(view.q);h=r.length?list(r,'نتيجة البحث ('+r.length+')'):'<p class="mut">مفيش TP بالرقم ده.</p>'}
+    else if(view.list){const arr=[...X.CI.values()].filter(c=>c.tp&&c.st.key==='UC'&&(view.list==='all'?(c.area==='1B03'||c.area==='1D05'):c.area===view.list)).sort((a,b)=>b.len-a.len);h=list(arr,'الـ TP تحت الإنشاء '+(view.list==='all'?'(B03 + D05)':view.list.slice(1))+' مرتبة بالطول',100)}}
+  else{const c=X.CI.get(view.c);
+    if(view.t==='c'){h=crumbs(c)+head(c)+'<h3>الخطوط ('+c.isos.size+')</h3>'+[...c.isos.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([i,a])=>lineItem(i,a)).join('')}
+    else if(view.t==='l'){const a=c.isos.get(view.iso);h=crumbs(c,view.iso)+X.lineCard(view.iso)+'<h3>السبولات</h3>'+a.slice().sort((x,y)=>x.e.sp.localeCompare(y.e.sp,undefined,{numeric:true})).map(spoolItem).join('')}
+    else if(view.t==='s'){const a=c.isos.get(view.iso).find(x=>x.e.sp===view.sp);h=crumbs(c,view.iso)+X.card(a.e)}}
+  R.innerHTML=h;sum()}
+function sum(){const S=$('sumry');if(S&&X&&X.CI)S.innerHTML=(X.DATA.tp&&X.DATA.tp.length)?dash():''}
+function go(v){view=v;render();window.scrollTo(0,$('p2').offsetTop-10)}
+window.circRefresh=()=>{X=window.__lkx;render()};
+window.addEventListener('DOMContentLoaded',()=>{
+  const t=n=>{$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('tab1').classList.toggle('on',n===1);$('tab2').classList.toggle('on',n===2);if(n===2){X=window.__lkx;render()}};
+  $('tab1').onclick=()=>t(1);$('tab2').onclick=()=>t(2);
+  $('q3').addEventListener('input',()=>{view={t:'home',q:$('q3').value.trim()};X=window.__lkx;render()});
+  $('sumry').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.list)return;t(2);view={t:'home',list:b.dataset.list};$('q3').value='';render();window.scrollTo(0,$('p2').offsetTop-10)});
+  $('cres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.list){view={t:'home',list:b.dataset.list};render();return}
+    if(b.dataset.c){go({t:'c',c:b.dataset.c});return}
+    if(b.dataset.l!==undefined){go({t:'l',c:view.c,iso:b.dataset.l});return}
+    if(b.dataset.s!==undefined){go({t:'s',c:view.c,iso:view.iso,sp:b.dataset.s});return}
+    if(b.dataset.go==='home'){$('q3').value='';view={t:'home'};render()}
+    if(b.dataset.go==='c')go({t:'c',c:view.c});
+    if(b.dataset.go==='l')go({t:'l',c:view.c,iso:view.iso})});
+  window.__lkc={get view(){return view},go,render,find:q=>find(q).length};
+});
+})();
+<@/script><script type="text/plain" id="tpl">@@TPL@@<@/script></body></html>
+</script></body></html>
